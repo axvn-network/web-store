@@ -6,7 +6,7 @@ import { STORE_PRODUCTS } from '@/data/storeData';
 import ProductCard from './ProductCard';
 
 export default function TabProducts() {
-  const [activeTab, setActiveTab] = useState<'all' | 'bestseller' | 'vps' | 'proxy' | 'marketing' | 'mmo' | 'software' | 'home'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'bestseller' | 'vps' | 'proxy' | 'marketing' | 'mmo' | 'software'>('all');
 
   const tabs = [
     { id: 'all', label: 'Tất Cả Sản Phẩm' },
@@ -16,7 +16,6 @@ export default function TabProducts() {
     { id: 'marketing', label: 'Via & Tài Khoản Ads' },
     { id: 'mmo', label: 'Dịch Vụ MXH & MMO' },
     { id: 'software', label: 'Phần Mềm Bản Quyền' },
-    { id: 'home', label: 'Thiết Bị Tiện Ích' },
   ];
 
   const filteredProducts = STORE_PRODUCTS.filter((p) => {
@@ -26,7 +25,6 @@ export default function TabProducts() {
     if (activeTab === 'marketing') return p.parentCategorySlug === 'tai-khoan-quang-cao' || p.categorySlug === 'tai-khoan-quang-cao';
     if (activeTab === 'mmo') return p.parentCategorySlug === 'dich-vu-mmo' || p.categorySlug === 'dich-vu-mmo';
     if (activeTab === 'software') return p.parentCategorySlug === 'phan-mem-ban-quyen' || p.categorySlug === 'phan-mem-ban-quyen';
-    if (activeTab === 'home') return p.parentCategorySlug === 'tien-ich-gia-dung' || p.categorySlug.includes('noi-') || p.categorySlug.includes('bep-');
     return true;
   });
 

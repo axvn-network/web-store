@@ -426,14 +426,11 @@ export default function ProductEditPage() {
                   onChange={handleChange}
                   className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="Nồi Chiên Không Dầu">Nồi Chiên Không Dầu</option>
-                  <option value="Nồi Cơm Điện">Nồi Cơm Điện</option>
-                  <option value="Bếp Điện & Bếp Từ">Bếp Điện & Bếp Từ</option>
-                  <option value="Robot Hút Bụi">Robot Hút Bụi</option>
-                  <option value="Máy Lọc Không Khí">Máy Lọc Không Khí</option>
-                  <option value="Bình Đun Siêu Tốc">Bình Đun Siêu Tốc</option>
-                  <option value="Máy Ép Chậm & Xay">Máy Ép Chậm & Xay</option>
-                  <option value="Quạt & Làm Mát">Quạt & Làm Mát</option>
+                  <option value="Cloud Server & VPS Quốc Tế">Cloud Server & VPS Quốc Tế</option>
+                  <option value="Proxy & Mạng Tốc Độ Cao">Proxy & Mạng Tốc Độ Cao</option>
+                  <option value="Nguyên Liệu & Tài Khoản Quảng Cáo">Nguyên Liệu & Tài Khoản Quảng Cáo</option>
+                  <option value="Dịch Vụ Tăng Tương Tác & MMO">Dịch Vụ Tăng Tương Tác & MMO</option>
+                  <option value="Tài Khoản & Phần Mềm Bản Quyền">Tài Khoản & Phần Mềm Bản Quyền</option>
                 </select>
               </div>
 
@@ -447,12 +444,13 @@ export default function ProductEditPage() {
                   onChange={handleChange}
                   className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="Philips">Philips (Hà Lan)</option>
-                  <option value="Panasonic">Panasonic (Nhật Bản)</option>
-                  <option value="Cuckoo">Cuckoo (Hàn Quốc)</option>
-                  <option value="Sunhouse">Sunhouse (Việt Nam)</option>
-                  <option value="Dreame">Dreame (Quốc Tế)</option>
-                  <option value="Xiaomi">Xiaomi</option>
+                  <option value="DigitalOcean">DigitalOcean</option>
+                  <option value="AWS Cloud">AWS Cloud</option>
+                  <option value="Cloud KVM">Cloud KVM / VMware</option>
+                  <option value="Proxy Network">Proxy Network 4G/5G</option>
+                  <option value="Meta Ads">Meta Ads (Via/BM)</option>
+                  <option value="TikTok Ads">TikTok Ads</option>
+                  <option value="Microsoft">Microsoft / Canva</option>
                   <option value="Elmich">Elmich (Châu Âu)</option>
                   <option value="Tefal">Tefal (Pháp)</option>
                   <option value="Sharp">Sharp (Nhật Bản)</option>

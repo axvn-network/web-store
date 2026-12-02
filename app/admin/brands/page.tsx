@@ -12,14 +12,14 @@ interface BrandItem {
 }
 
 const INITIAL_BRANDS: BrandItem[] = [
-  { id: 'b-01', name: 'Philips', origin: 'Hà Lan', productCount: 18, description: 'Thiết bị gia dụng nhà bếp, bàn ủi và máy xay cao cấp' },
-  { id: 'b-02', name: 'Panasonic', origin: 'Nhật Bản', productCount: 14, description: 'Công nghệ Nhật Bản, độ bền cao, tiết kiệm điện' },
-  { id: 'b-03', name: 'Cuckoo', origin: 'Hàn Quốc', productCount: 9, description: 'Nồi cơm điện áp suất cao tần hàng đầu Hàn Quốc' },
-  { id: 'b-04', name: 'Sunhouse', origin: 'Việt Nam', productCount: 22, description: 'Gia dụng quốc dân Việt Nam, mẫu mã phong phú, giá hợp lý' },
-  { id: 'b-05', name: 'Dreame', origin: 'Quốc tế', productCount: 6, description: 'Robot hút bụi thông minh tự giặt sấy giẻ lau tiên tiến' },
-  { id: 'b-06', name: 'Xiaomi', origin: 'Trung Quốc', productCount: 12, description: 'Thiết bị gia dụng thông minh kết nối ứng dụng Mi Home' },
-  { id: 'b-07', name: 'Elmich', origin: 'Cộng hòa Séc', productCount: 15, description: 'Đồ gia dụng inox 304 chuẩn Châu Âu an toàn sức khỏe' },
-  { id: 'b-08', name: 'Tefal', origin: 'Pháp', productCount: 8, description: 'Chảo chống dính, nồi chiên và máy xay sinh tố Pháp' },
+  { id: 'b-01', name: 'DigitalOcean', origin: 'Hoa Kỳ', productCount: 12, description: 'Hạ tầng Cloud Droplets & Kubernetes tốc độ cao, đa vùng Singapore/US/EU' },
+  { id: 'b-02', name: 'AWS Cloud', origin: 'Hoa Kỳ', productCount: 8, description: 'Tài khoản & hạ tầng Amazon Web Services chính hãng cho doanh nghiệp' },
+  { id: 'b-03', name: 'Cloud KVM & VMware', origin: 'Việt Nam / Quốc tế', productCount: 15, description: 'Máy chủ ảo NVMe Gen4 Enterprise & VMware ESXi Dedicated RAM' },
+  { id: 'b-04', name: 'Proxy Network 4G/5G', origin: 'Việt Nam', productCount: 51, description: 'Proxy dân cư sạch Viettel/VNPT/FPT và IPv4/IPv6 đa quốc gia' },
+  { id: 'b-05', name: 'Meta Ads (Via/BM)', origin: 'Quốc tế', productCount: 135, description: 'Tài khoản Via XMDT, Business Manager (BM) kháng và Fanpage cổ' },
+  { id: 'b-06', name: 'TikTok & IG Social', origin: 'Quốc tế', productCount: 42, description: 'Kênh TikTok Ads, Clone Instagram 2FA và tài khoản sáng tạo nội dung' },
+  { id: 'b-07', name: 'Microsoft & Canva', origin: 'Hoa Kỳ', productCount: 18, description: 'Key bản quyền Office 365, Mail Outlook, Canva Pro và công cụ văn phòng' },
+  { id: 'b-08', name: 'MMO Automation Tools', origin: 'Việt Nam', productCount: 25, description: 'Giải pháp kéo nhóm Telegram, thuê SIM OTP và tăng tương tác đa nền tảng' },
 ];
 
 export default function BrandsAdminPage() {
@@ -63,13 +63,13 @@ export default function BrandsAdminPage() {
         <div>
           <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
             <Tags className="w-5 h-5 text-emerald-400" />
-            <span>Thương Hiệu & Xuất Xứ Đồ Gia Dụng</span>
+            <span>Thương Hiệu & Đối Tác Công Nghệ</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
               {brands.length} nhãn hiệu
             </span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Quản lý các thương hiệu chính hãng đối tác (Philips, Cuckoo, Panasonic, Sunhouse, Elmich...).
+            Quản lý các nhà cung cấp hạ tầng Cloud, Proxy, Quảng cáo & Phần mềm bản quyền.
           </p>
         </div>
 

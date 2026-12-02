@@ -71,11 +71,11 @@ export default function Footer() {
                 BETASHOP
               </span>
               <span className="block text-xs font-bold text-gray-800 mt-1 uppercase tracking-wider">
-                Hệ Thống Tổng Kho Đồ Gia Dụng Việt Nam
+                Nền Tảng Dịch Vụ Số & Cloud Infrastructure
               </span>
             </Link>
             <p className="text-xs text-gray-600 leading-relaxed max-w-sm">
-              Chuyên phân phối sỉ & lẻ đồ gia dụng nhà bếp, robot hút bụi, máy lọc không khí và thiết bị gia đình chính hãng giá tại kho.
+              Chuyên cung cấp Cloud Server & VPS Quốc tế, Proxy 4G/Dân cư tốc độ cao, Nguyên liệu Ads, Dịch vụ MMO và Phần mềm bản quyền kích hoạt tự động 24/7.
             </p>
 
             <div className="space-y-1.5 text-xs text-gray-600">

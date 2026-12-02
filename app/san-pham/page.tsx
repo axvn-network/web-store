@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { 
@@ -32,7 +32,14 @@ function ProductsContent() {
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<string>('default');
   const [viewMode, setViewMode] = useState<'grid' | 'flow'>('grid');
+  const [visibleCount, setVisibleCount] = useState<number>(24);
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+
+  // Sync URL query params when clicking navbar/category links
+  useEffect(() => {
+    setSelectedCategory(initialCategory);
+    setVisibleCount(24);
+  }, [initialCategory, initialSearch, initialFilter]);
 
   const cleanCategory = (slug?: string) => (slug || '').replace(/^\//, '').replace(/^danh-muc\//, '');
 
@@ -274,7 +281,7 @@ function ProductsContent() {
             <div>
               <h1 className="text-sm sm:text-base font-extrabold text-gray-900">
                 {selectedCategory === 'all'
-                  ? 'Tất Cả Sản Phẩm Gia Dụng'
+                  ? 'Tất Cả Sản Phẩm & Dịch Vụ Số'
                   : STORE_CATEGORIES.find((c) => cleanCategory(c.slug) === cleanCategory(selectedCategory))?.title || 'Sản Phẩm'}
               </h1>
               <p className="text-xs text-gray-500">
@@ -363,104 +370,118 @@ function ProductsContent() {
 
           {/* Products Presentation (Grid View vs Flow/List View) */}
           {filteredProducts.length > 0 ? (
-            viewMode === 'grid' ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-                {filteredProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredProducts.map((p) => (
-                  <div
-                    key={p.id}
-                    className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 hover:border-orange-200 transition shadow-xs hover:shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                      <Link href={`/san-pham/${p.slug || p.id}`} className="shrink-0 relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-50 border border-gray-100">
-                        <img
-                          src={p.image || '/product1.webp'}
-                          alt={p.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                          loading="lazy"
-                        />
-                        {p.discount && (
-                          <span className="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md">
-                            -{p.discount}%
-                          </span>
-                        )}
-                      </Link>
-
-                      <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100">
-                            {p.brand || 'Chính Hãng'}
-                          </span>
-                          {p.isFlashSale && (
-                            <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                              ⚡ Flash Sale
+            <>
+              {viewMode === 'grid' ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+                  {filteredProducts.slice(0, visibleCount).map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredProducts.slice(0, visibleCount).map((p) => (
+                    <div
+                      key={p.id}
+                      className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 hover:border-orange-200 transition shadow-xs hover:shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                        <Link href={`/san-pham/${p.slug || p.id}`} className="shrink-0 relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-50 border border-gray-100">
+                          <img
+                            src={p.image || '/product1.webp'}
+                            alt={p.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition"
+                            loading="lazy"
+                          />
+                          {p.discount && (
+                            <span className="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md">
+                              -{p.discount}%
                             </span>
                           )}
-                          <span className="text-[11px] text-gray-400">
-                            Kho: <strong className="text-gray-700 font-bold">{p.stock}</strong>
-                          </span>
-                        </div>
-
-                        <Link
-                          href={`/san-pham/${p.slug || p.id}`}
-                          className="block font-bold text-gray-900 text-sm sm:text-base hover:text-orange-600 transition truncate"
-                          title={p.title}
-                        >
-                          {p.title}
                         </Link>
 
-                        <div className="flex items-center gap-2 text-xs text-gray-500">
-                          <span className="flex items-center gap-0.5 text-amber-500 font-bold">
-                            <BiStar className="text-sm fill-amber-400" />
-                            <span>{p.rating || '5.0'}</span>
-                          </span>
-                          <span>•</span>
-                          <span>Đã bán: <strong className="text-gray-800 font-semibold">{p.sold}</strong></span>
-                          <span>•</span>
-                          <span className="text-emerald-600 font-medium">Bảo hành 12 tháng</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 gap-2 shrink-0">
-                      <div className="text-left sm:text-right">
-                        <div className="text-base sm:text-lg font-black text-[#f53d2d]">
-                          {formatVND(p.price)}
-                        </div>
-                        {p.originalPrice && p.originalPrice > p.price && (
-                          <div className="text-xs text-gray-400 line-through">
-                            {formatVND(p.originalPrice)}
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-100">
+                              {p.brand || 'Chính Hãng'}
+                            </span>
+                            {p.isFlashSale && (
+                              <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                ⚡ Flash Sale
+                              </span>
+                            )}
+                            <span className="text-[11px] text-gray-400">
+                              Kho: <strong className="text-gray-700 font-bold">{p.stock}</strong>
+                            </span>
                           </div>
-                        )}
+
+                          <Link
+                            href={`/san-pham/${p.slug || p.id}`}
+                            className="block font-bold text-gray-900 text-sm sm:text-base hover:text-orange-600 transition truncate"
+                            title={p.title}
+                          >
+                            {p.title}
+                          </Link>
+
+                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <span className="flex items-center gap-0.5 text-amber-500 font-bold">
+                              <BiStar className="text-sm fill-amber-400" />
+                              <span>{p.rating || '5.0'}</span>
+                            </span>
+                            <span>•</span>
+                            <span>Đã bán: <strong className="text-gray-800 font-semibold">{p.sold}</strong></span>
+                            <span>•</span>
+                            <span className="text-emerald-600 font-medium">{p.warranty || 'Bảo hành 1 đổi 1'}</span>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => addToCart(p, 1)}
-                          className="p-2 sm:px-3 sm:py-2 bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95"
-                          title="Thêm vào giỏ hàng"
-                        >
-                          <BiCart className="text-base" />
-                          <span className="hidden sm:inline">Thêm giỏ</span>
-                        </button>
-                        <Link
-                          href={`/san-pham/${p.slug || p.id}`}
-                          className="px-3.5 py-2 bg-[#f53d2d] hover:bg-[#e03122] text-white rounded-xl text-xs font-bold transition shadow-xs active:scale-95 shrink-0"
-                        >
-                          Chi tiết
-                        </Link>
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 gap-2 shrink-0">
+                        <div className="text-left sm:text-right">
+                          <div className="text-base sm:text-lg font-black text-[#f53d2d]">
+                            {formatVND(p.price)}
+                          </div>
+                          {p.originalPrice && p.originalPrice > p.price && (
+                            <div className="text-xs text-gray-400 line-through">
+                              {formatVND(p.originalPrice)}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => addToCart(p, 1)}
+                            className="p-2 sm:px-3 sm:py-2 bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95"
+                            title="Thêm vào giỏ hàng"
+                          >
+                            <BiCart className="text-base" />
+                            <span className="hidden sm:inline">Thêm giỏ</span>
+                          </button>
+                          <Link
+                            href={`/san-pham/${p.slug || p.id}`}
+                            className="px-3.5 py-2 bg-[#f53d2d] hover:bg-[#e03122] text-white rounded-xl text-xs font-bold transition shadow-xs active:scale-95 shrink-0"
+                          >
+                            Chi tiết
+                          </Link>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )
+                  ))}
+                </div>
+              )}
+
+              {visibleCount < filteredProducts.length && (
+                <div className="pt-4 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 24)}
+                    className="px-6 py-2.5 bg-white hover:bg-orange-50 border border-gray-200 hover:border-[#f53d2d] text-gray-800 hover:text-[#f53d2d] font-bold text-xs sm:text-sm rounded-xl transition shadow-sm active:scale-95"
+                  >
+                    Xem thêm {Math.min(24, filteredProducts.length - visibleCount)} sản phẩm ({filteredProducts.length - visibleCount} còn lại) ↓
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center space-y-3">
               <div className="w-16 h-16 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mx-auto text-3xl">
@@ -468,7 +489,7 @@ function ProductsContent() {
               </div>
               <h3 className="text-base font-bold text-gray-800">Không tìm thấy sản phẩm phù hợp</h3>
               <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                Rất tiếc chúng tôi không tìm thấy thiết bị gia dụng nào theo tiêu chí lọc này. Hãy thử xóa bớt bộ lọc hoặc chọn mức giá khác.
+                Rất tiếc chúng tôi không tìm thấy dịch vụ số hoặc sản phẩm nào theo tiêu chí lọc này. Hãy thử xóa bớt bộ lọc hoặc chọn mức giá khác.
               </p>
               <button
                 type="button"

@@ -102,7 +102,7 @@ const translations: Record<Language, Translations> = {
     showrooms: 'Hệ thống Showroom',
     orderTracking: 'Tra cứu đơn hàng',
     adminPortal: 'Khu vực Quản trị (Admin)',
-    searchPlaceholder: 'Tìm nồi chiên, bếp từ, robot hút bụi...',
+    searchPlaceholder: 'Tìm Cloud VPS, Proxy 4G, Via Ads, Office...',
     search: 'Tìm kiếm',
     hotline: 'Hotline CSKH',
     support247: 'Tư vấn miễn phí 24/7',

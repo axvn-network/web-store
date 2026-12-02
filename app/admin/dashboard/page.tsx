@@ -124,13 +124,13 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-xl">
         <div>
           <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
-            <span>Tổng Kho Đồ Gia Dụng Betashop</span>
+            <span>Trung Tâm Điều Hành Hệ Thống Betashop</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20">
               Live Real-Time
             </span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Báo cáo vận hành tức thời đa kho (Hà Nội & TP. Hồ Chí Minh), bán hàng online và tại quầy POS.
+            Quản trị đa nhà cung cấp API tự động (Cloud VPS, Proxy, Ads, MMO), đơn hàng và kho Key AES-256-GCM.
           </p>
         </div>
 
@@ -397,7 +397,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-white text-sm sm:text-base">
-                Top Sản Phẩm Đồ Gia Dụng Bán Chạy Nhất
+                Top Sản Phẩm & Dịch Vụ Bán Chạy Nhất
               </h3>
               <p className="text-xs text-slate-400">Xếp hạng theo số lượng đã bán thực tế</p>
             </div>

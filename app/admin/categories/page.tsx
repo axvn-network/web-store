@@ -32,7 +32,7 @@ export default function CategoriesAdminPage() {
               title: c.name || c.title,
               slug: c.slug,
               itemCount: c.itemCount || 0,
-              parent: c.parent || 'Đồ Gia Dụng',
+              parent: c.parent || 'Danh mục số',
               partnerSource: c.partnerSource,
             }))
           );
@@ -115,13 +115,13 @@ export default function CategoriesAdminPage() {
         <div>
           <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
             <Layers className="w-5 h-5 text-emerald-400" />
-            <span>Danh Mục Hàng Hóa Gia Dụng</span>
+            <span>Danh Mục Dịch Vụ Số & Sản Phẩm</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
               {categories.length} nhóm
             </span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Cấu trúc phân cấp đa tầng (Parent-Child) cho ngành hàng gia dụng nhà bếp, điện lạnh, máy lọc nước.
+            Cấu trúc phân cấp đa tầng (Parent-Child) cho Cloud VPS, Proxy, Tài Khoản Ads, MMO & Phần mềm.
           </p>
         </div>
 
@@ -171,11 +171,11 @@ export default function CategoriesAdminPage() {
                 <td className="p-3 font-mono text-slate-400">{c.slug}</td>
                 <td className="p-3">
                   <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">
-                    {c.parent || 'Đồ Gia Dụng'}
+                    {c.parent || 'Danh mục số'}
                   </span>
                 </td>
                 <td className="p-3 text-center font-bold text-emerald-400">
-                  {c.itemCount || 10} SP
+                  {c.itemCount || 0} SP
                 </td>
                 <td className="p-3 text-right">
                   <button
@@ -197,7 +197,7 @@ export default function CategoriesAdminPage() {
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-md w-full space-y-4">
-            <h3 className="text-sm font-bold text-white">Thêm Danh Mục Gia Dụng Mới</h3>
+            <h3 className="text-sm font-bold text-white">Thêm Danh Mục Dịch Vụ Số Mới</h3>
             <form onSubmit={handleAdd} className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">
@@ -206,7 +206,7 @@ export default function CategoriesAdminPage() {
                 <input
                   type="text"
                   required
-                  placeholder="Ví dụ: Máy Rửa Bát & Sấy Bát"
+                  placeholder="Ví dụ: Proxy 5G Tốc Độ Cao"
                   value={newTitle}
                   onChange={(e) => {
                     setNewTitle(e.target.value);

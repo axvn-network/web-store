@@ -136,6 +136,8 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         ],
       },
       { title: 'Khách hàng (CRM)', href: '/admin/customers', icon: Users },
+      { title: 'Tính giá & Biên lãi', href: '/admin/pricing', icon: Percent, badge: 'PRO' },
+      { title: 'Sổ quỹ Thu Chi & Báo giá', href: '/admin/finance', icon: Tags },
     ],
   },
   {

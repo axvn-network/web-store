@@ -16,9 +16,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Betashop – Tổng Kho Đồ Gia Dụng & Nền Tảng Dịch Vụ Số',
-  description: 'Chuyên cung cấp nồi chiên không dầu, bếp từ, robot hút bụi, máy lọc không khí chính hãng và nền tảng dịch vụ số đa nhà cung cấp.',
-  keywords: 'đồ gia dụng, nồi chiên không dầu, bếp từ, robot hút bụi, máy lọc không khí, betashop, dịch vụ số, tài khoản',
+  title: 'Betashop – Nền Tảng Cloud VPS, Proxy & Dịch Vụ Số Đa Nhà Cung Cấp',
+  description: 'Hệ thống cung cấp Cloud Server & VPS Quốc tế, Proxy 4G/Dân cư tốc độ cao, Tài khoản Ads, Dịch vụ MMO và Phần mềm bản quyền giao tự động 24/7.',
+  keywords: 'cloud vps, proxy 4g, proxy dan cu, tai khoan quang cao, via xmdt, dich vu mmo, phan mem ban quyen, betashop',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

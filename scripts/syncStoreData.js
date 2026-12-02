@@ -1,10 +1,11 @@
+require('dotenv').config();
+require('dotenv').config({ path: '.env.local' });
 const { PrismaClient } = require('@prisma/client');
 const fs = require('fs');
 const path = require('path');
 
 const prisma = new PrismaClient();
 
-// Image fallback maps based on parent or category slug
 const CATEGORY_IMAGES = {
   'cloud-vps': [
     'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80',
@@ -31,11 +32,6 @@ const CATEGORY_IMAGES = {
     'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80',
     'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=600&q=80'
   ],
-  'tien-ich-gia-dung': [
-    'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=80',
-    'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80',
-    'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=80'
-  ]
 };
 
 function pickImage(parentSlug, id, currentThumbnail) {
@@ -47,57 +43,82 @@ function pickImage(parentSlug, id, currentThumbnail) {
   return pool[hash % pool.length];
 }
 
-async function syncData() {
-  console.log('=== SYNCING DB PRODUCTS & CATEGORIES TO data/storeData.ts ===\n');
+function detectTechBrand(name, parentName, fallbackBrand) {
+  if (fallbackBrand && !['Philips', 'Sunhouse', 'Dreame', 'Xiaomi', 'Elmich', 'Tefal', 'Cuckoo', 'Panasonic'].includes(fallbackBrand)) {
+    return fallbackBrand;
+  }
+  const upper = (name || '').toUpperCase();
+  if (upper.includes('DIGITALOCEAN') || upper.includes('DIGITAL OCEAN')) return 'DigitalOcean';
+  if (upper.includes('AWS')) return 'AWS Cloud';
+  if (upper.includes('VULTR')) return 'Vultr';
+  if (upper.includes('LINODE')) return 'Linode';
+  if (upper.includes('KAMATERA')) return 'Kamatera';
+  if (upper.includes('VMWARE') || upper.includes('KVM') || upper.includes('HOSTING')) return 'Cloud KVM';
+  if (upper.includes('PROXY') || upper.includes('4G') || upper.includes('5G')) return 'Proxy Network';
+  if (upper.includes('VIA') || upper.includes('BM') || upper.includes('CLONE') || upper.includes('PAGE')) return 'Meta Ads';
+  if (upper.includes('TIKTOK')) return 'TikTok Ads';
+  if (upper.includes('INSTAGRAM')) return 'Instagram';
+  if (upper.includes('TELEGRAM')) return 'Telegram';
+  if (upper.includes('CANVA')) return 'Canva Pro';
+  if (upper.includes('OFFICE') || upper.includes('MICROSOFT') || upper.includes('OUTLOOK')) return 'Microsoft';
+  return parentName || 'BetaShop Digital';
+}
 
-  // 1. Fetch categories
+async function syncData() {
+  console.log('=== SYNCING ACTIVE DIGITAL CATEGORIES & PRODUCTS TO data/storeData.ts ===\n');
+
   const categories = await prisma.category.findMany({
     where: { isActive: true },
     include: {
       parent: true,
       children: {
+        where: { isActive: true },
         include: {
-          _count: { select: { products: true } }
-        }
+          _count: { select: { products: { where: { status: 'ACTIVE' } } } },
+        },
       },
-      _count: { select: { products: true } }
+      _count: { select: { products: { where: { status: 'ACTIVE' } } } },
     },
-    orderBy: { sortOrder: 'asc' }
+    orderBy: { sortOrder: 'asc' },
   });
 
-  // Calculate items in each parent category
-  const parentCats = categories.filter(c => !c.parentId);
-  const storeCategories = parentCats.map((p, idx) => {
-    const totalItems = p._count.products + p.children.reduce((acc, ch) => acc + ch._count.products, 0);
-    return {
-      id: p.id,
-      title: p.name,
-      slug: `/danh-muc/${p.slug}`,
-      image: p.image || 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=400&q=80',
-      itemCount: totalItems,
-      sortOrder: p.sortOrder || idx + 1
-    };
-  });
+  const parentCats = categories.filter((c) => !c.parentId && c.slug !== 'tien-ich-gia-dung');
+  const storeCategories = parentCats
+    .map((p, idx) => {
+      const totalItems = p._count.products + p.children.reduce((acc, ch) => acc + ch._count.products, 0);
+      return {
+        id: p.id,
+        title: p.name,
+        slug: `/danh-muc/${p.slug}`,
+        image: p.image || 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=400&q=80',
+        itemCount: totalItems,
+        sortOrder: p.sortOrder || idx + 1,
+      };
+    })
+    .filter((c) => c.itemCount > 0);
 
-  // 2. Fetch all products
   const dbProducts = await prisma.product.findMany({
-    where: { status: 'ACTIVE' },
+    where: {
+      status: 'ACTIVE',
+      category: {
+        isActive: true,
+        slug: { not: 'tien-ich-gia-dung' },
+      },
+    },
     include: {
       category: {
         include: {
-          parent: true
-        }
+          parent: true,
+        },
       },
-      brand: true
+      brand: true,
     },
-    orderBy: [
-      { isFeatured: 'desc' },
-      { soldCount: 'desc' },
-      { createdAt: 'desc' }
-    ]
+    orderBy: [{ isFeatured: 'desc' }, { soldCount: 'desc' }, { createdAt: 'desc' }],
   });
 
-  console.log(`Loaded ${dbProducts.length} active products from Database.`);
+  console.log(`Loaded ${dbProducts.length} active digital products from Database.`);
+
+  const catSeenCounter = {};
 
   const storeProducts = dbProducts.map((p, idx) => {
     const parentSlug = p.category?.parent?.slug || p.category?.slug || 'cloud-vps';
@@ -107,26 +128,30 @@ async function syncData() {
     const price = p.retailPrice || p.customPrice || 50000;
     const originalPrice = Math.round(price * 1.25);
     const discount = 20;
-    const sold = p.soldCount && p.soldCount > 0 ? p.soldCount : (100 + (idx * 7) % 450);
+    const sold = p.soldCount && p.soldCount > 0 ? p.soldCount : 100 + ((idx * 7) % 450);
     const rating = p.rating || 5.0;
-    const reviewCount = 20 + (idx * 3) % 80;
+    const reviewCount = 20 + ((idx * 3) % 80);
     const image = pickImage(parentSlug, p.id, p.thumbnail);
 
-    const isFeatured = p.isFeatured || idx < 15;
-    const isFlashSale = isFeatured && (idx % 3 === 0);
-    const isTrending = isFeatured && (idx % 2 === 0);
+    catSeenCounter[parentSlug] = (catSeenCounter[parentSlug] || 0) + 1;
+    const posInCat = catSeenCounter[parentSlug];
+
+    const isFeatured = p.isFeatured || posInCat <= 8;
+    const isFlashSale = posInCat <= 4;
+    const isTrending = posInCat <= 5;
+    const brandName = detectTechBrand(p.name, parentName, p.brand?.name);
 
     return {
       id: p.id,
       title: p.name,
       name: p.name,
       slug: p.slug,
-      image: image,
+      image,
       images: [image],
-      price: price,
-      originalPrice: originalPrice,
-      discount: discount,
-      sold: sold,
+      price,
+      originalPrice,
+      discount,
+      sold,
       quantity: 999,
       stock: 999,
       warranty: p.warrantyMonths ? `Bảo hành ${p.warrantyMonths} tháng` : 'Bảo hành 1 đổi 1 24/7',
@@ -134,31 +159,33 @@ async function syncData() {
       categorySlug: catSlug,
       parentCategorySlug: parentSlug,
       parentCategoryName: parentName,
-      brand: p.brand?.name || parentName,
-      rating: rating,
-      reviewCount: reviewCount,
-      isFlashSale: isFlashSale,
-      isTrending: isTrending,
-      isNew: p.isNew || false,
-      isFeatured: isFeatured,
-      badge: p.badge || (isFlashSale ? 'FLASH SALE' : (isTrending ? 'BÁN CHẠY' : null)),
-      description: p.description || p.shortDesc || `Sản phẩm ${p.name} chất lượng cao, cung cấp ổn định, hỗ trợ kỹ thuật 24/7.`,
+      brand: brandName,
+      rating,
+      reviewCount,
+      isFlashSale,
+      isTrending,
+      isNew: p.isNew || posInCat <= 3,
+      isFeatured,
+      badge: p.badge || (isFlashSale ? 'FLASH SALE' : isTrending ? 'BÁN CHẠY' : null),
+      description:
+        p.description ||
+        p.shortDesc ||
+        `Sản phẩm ${p.name} chất lượng cao, cung cấp tự động 24/7, hỗ trợ kỹ thuật nhanh chóng.`,
       features: [
         'Kích hoạt và giao dịch tự động 100%',
         'Hỗ trợ kỹ thuật 24/7 qua cổng CSKH',
         'Bảo hành 1 đổi 1 nhanh chóng',
-        'Độ ổn định và bảo mật cao'
+        'Độ ổn định và bảo mật cao',
       ],
       specs: {
         'Loại dịch vụ': catName,
         'Nhóm danh mục': parentName,
-        'Tình trạng': 'Sẵn sàng trong kho',
-        'Hình thức cấp': 'Giao key / Thông tin tự động'
-      }
+        'Tình trạng': 'Sẵn sàng giao tự động',
+        'Hình thức cấp': 'Giao key / Thông tin tức thì',
+      },
     };
   });
 
-  // Construct file contents
   const fileContent = `export interface Product {
   id: string | number;
   title: string;
@@ -243,16 +270,16 @@ export const STORE_CATEGORIES: Category[] = ${JSON.stringify(storeCategories, nu
 export const STORE_SLIDERS: SliderItem[] = [
   {
     id: 1,
-    title: 'HỆ THỐNG CLOUD VPS & SERVER TỐC ĐỘ CAO',
-    subtitle: 'Khởi tạo tức thì trong 30 giây – Băng thông không giới hạn – Hỗ trợ 24/7',
+    title: 'HỆ THỐNG CLOUD VPS & SERVER QUỐC TẾ TỐC ĐỘ CAO',
+    subtitle: 'Khởi tạo tức thì DigitalOcean, AWS, KVM NVMe, VMware – Băng thông không giới hạn',
     image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
     slug: '/san-pham?danh-muc=cloud-vps',
     badge: 'GIỜ VÀNG ƯU ĐÃI',
   },
   {
     id: 2,
-    title: 'PROXY 4G & DÂN CƯ SẠCH VIỆT NAM',
-    subtitle: 'Độ trễ cực thấp – Xoay IP tự động – Phù hợp hoàn hảo cho MMO & Nuôi nick',
+    title: 'PROXY 4G, DÂN CƯ & IPV4/IPV6 SẠCH ĐA QUỐC GIA',
+    subtitle: 'Độ trễ cực thấp – Xoay IP tự động – Tối ưu hoàn hảo cho MMO & Nuôi tài khoản',
     image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1200&q=80',
     slug: '/san-pham?danh-muc=proxy-ip',
     badge: 'HOT NHẤT',
@@ -260,7 +287,7 @@ export const STORE_SLIDERS: SliderItem[] = [
   {
     id: 3,
     title: 'NGUYÊN LIỆU ADS & TÀI KHOẢN KHÁNG SPAM',
-    subtitle: 'Via ngoại, BM doanh nghiệp, Kênh livestream cổ bao tụt bảo hành 1 đổi 1',
+    subtitle: 'Via XMDT, BM doanh nghiệp, Fanpage cổ, TikTok & Instagram bảo hành 1 đổi 1',
     image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1200&q=80',
     slug: '/san-pham?danh-muc=tai-khoan-quang-cao',
     badge: 'CHUYÊN NGHIỆP',
@@ -270,51 +297,54 @@ export const STORE_SLIDERS: SliderItem[] = [
 export const STORE_PROMOTION_NEWS = [
   {
     id: 1,
-    title: 'Hướng dẫn lựa chọn cấu hình Cloud VPS tối ưu chi phí cho nhà phát triển',
-    date: '21/11/2026',
+    title: 'Hướng dẫn chọn cấu hình Cloud VPS NVMe & VMware tối ưu chi phí cho hệ thống',
+    date: '03/12/2026',
     image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=300&q=80',
     slug: '/san-pham?danh-muc=cloud-vps',
   },
   {
     id: 2,
-    title: 'Bí quyết nuôi tài khoản Facebook & Instagram an toàn với Proxy Dân Cư',
-    date: '20/11/2026',
+    title: 'Bí quyết nuôi tài khoản Facebook, TikTok & Instagram an toàn với Proxy 4G',
+    date: '02/12/2026',
     image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=300&q=80',
     slug: '/san-pham?danh-muc=proxy-ip',
   },
   {
     id: 3,
     title: 'Tối ưu hóa chiến dịch quảng cáo với dàn Via XMDT và BM kháng ngân sách lớn',
-    date: '19/11/2026',
+    date: '01/12/2026',
     image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=300&q=80',
     slug: '/san-pham?danh-muc=tai-khoan-quang-cao',
   },
 ];
 
 export const STORE_BRANDS: BrandItem[] = [
-  { id: 1, name: 'Cloud Server', imgSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=160&q=80' },
-  { id: 2, name: 'Proxy Network', imgSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=160&q=80' },
-  { id: 3, name: 'Marketing Ads', imgSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=160&q=80' },
-  { id: 4, name: 'MMO Automation', imgSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=160&q=80' },
-  { id: 5, name: 'Digital Software', imgSrc: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=160&q=80' },
+  { id: 1, name: 'DigitalOcean', imgSrc: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=160&q=80' },
+  { id: 2, name: 'AWS Cloud', imgSrc: 'https://images.unsplash.com/photo-1607799279861-4dd421887fb3?auto=format&fit=crop&w=160&q=80' },
+  { id: 3, name: 'Cloud KVM', imgSrc: 'https://images.unsplash.com/photo-1597852074816-d933c4d2b988?auto=format&fit=crop&w=160&q=80' },
+  { id: 4, name: 'Proxy Network', imgSrc: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=160&q=80' },
+  { id: 5, name: 'Meta Ads', imgSrc: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=160&q=80' },
+  { id: 6, name: 'TikTok Ads', imgSrc: 'https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?auto=format&fit=crop&w=160&q=80' },
+  { id: 7, name: 'Telegram', imgSrc: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=160&q=80' },
+  { id: 8, name: 'Microsoft', imgSrc: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=160&q=80' },
 ];
 
 export const STORE_BANNERS: BannerItem[] = [
   {
     id: 1,
-    title: 'Cloud VPS SSD NVMe Khởi Tạo Tự Động Trong 30 Giây',
+    title: 'Cloud VPS SSD NVMe & Quốc Tế Khởi Tạo Tự Động Trong 30 Giây',
     image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80',
     slug: '/san-pham?danh-muc=cloud-vps',
   },
   {
     id: 2,
-    title: 'Proxy 4G & Dân Cư Tốc Độ Cao Sạch 100% Việt Nam',
+    title: 'Proxy 4G, Dân Cư & IPv4/IPv6 Tốc Độ Cao Sạch 100%',
     image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=600&q=80',
     slug: '/san-pham?danh-muc=proxy-ip',
   },
   {
     id: 3,
-    title: 'Dàn Via Cổ & BM Doanh Nghiệp Kháng Spam Bao Tụt',
+    title: 'Dàn Via Cổ, BM Doanh Nghiệp & Phần Mềm MMO Tự Động',
     image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=600&q=80',
     slug: '/san-pham?danh-muc=tai-khoan-quang-cao',
   },
@@ -324,8 +354,8 @@ export const STORE_FOOTER_CONTENT = [
   {
     title: 'VỀ BETASHOP',
     children: [
-      { title: 'Giới thiệu công ty', slug: '/gioi-thieu' },
-      { title: 'Hệ thống showroom', slug: '/he-thong-cua-hang' },
+      { title: 'Giới thiệu nền tảng', slug: '/gioi-thieu' },
+      { title: 'Hệ thống hạ tầng', slug: '/he-thong-cua-hang' },
       { title: 'Tuyển dụng', slug: '/tuyen-dung' },
       { title: 'Chính sách bảo mật', slug: '/chinh-sach-bao-mat' },
       { title: 'Điều khoản dịch vụ', slug: '/dieu-khoan' },
