@@ -55,6 +55,15 @@ export default function RootLayout({
                 if (c) {
                   document.documentElement.style.setProperty('--color-primary', c);
                 }
+                var h = document.head;
+                if (h) {
+                  for (var i = h.childNodes.length - 1; i >= 0; i--) {
+                    var n = h.childNodes[i];
+                    if ((n.nodeType === 8 && n.nodeValue && n.nodeValue.indexOf('Netlify') !== -1) || (n.nodeType === 3 && !n.nodeValue.trim())) {
+                      h.removeChild(n);
+                    }
+                  }
+                }
               } catch(e) {}
             `,
           }}
