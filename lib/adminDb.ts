@@ -1133,8 +1133,8 @@ export function getInitialAdminDb(): AdminDatabaseState {
   ];
 
   const settings: SystemSetting = {
-    storeName: 'BETASHOP – TỔNG KHO ĐỒ GIA DỤNG VIỆT NAM',
-    hotline: '1900 8237',
+    storeName: 'BETASHOP – NỀN TẢNG DỊCH VỤ SỐ ĐA NHÀ CUNG CẤP',
+    hotline: '0898 286 500',
     email: 'cskh@betashop.vn',
     address: 'Số 18 đường Phạm Hùng, P. Mỹ Đình 2, Q. Nam Từ Liêm, TP. Hà Nội',
     taxCode: '0109988776',
@@ -1436,8 +1436,8 @@ export function mapSettingsRows(rows: any[]): SystemSetting {
     map[r.key] = r.value;
   }
   return {
-    storeName: map['storeName'] || map['store_name'] || 'BETASHOP – TỔNG KHO ĐỒ GIA DỤNG VIỆT NAM',
-    hotline: map['hotline'] || '1900 8237',
+    storeName: map['storeName'] || map['store_name'] || 'BETASHOP – NỀN TẢNG DỊCH VỤ SỐ ĐA NHÀ CUNG CẤP',
+    hotline: map['hotline'] || '0898 286 500',
     email: map['email'] || 'cskh@betashop.vn',
     address: map['address'] || 'Số 18 đường Phạm Hùng, P. Mỹ Đình 2, Q. Nam Từ Liêm, TP. Hà Nội',
     taxCode: map['taxCode'] || map['tax_code'] || '0109988776',

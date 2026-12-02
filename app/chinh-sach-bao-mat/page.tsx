@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
             3. Quyền Lợi Của Khách Hàng
           </h2>
           <p>
-            Quý khách có quyền yêu cầu kiểm tra, cập nhật, điều chỉnh hoặc hủy bỏ thông tin cá nhân của mình bằng cách liên hệ với ban quản trị Betashop qua email: <strong>cskh@betashop.vn</strong> hoặc hotline: <strong>1900 8237</strong>.
+            Quý khách có quyền yêu cầu kiểm tra, cập nhật, điều chỉnh hoặc hủy bỏ thông tin cá nhân của mình bằng cách liên hệ với ban quản trị Betashop qua email: <strong>cskh@betashop.vn</strong> hoặc hotline: <strong>0898 286 500</strong>.
           </p>
         </div>
       </div>

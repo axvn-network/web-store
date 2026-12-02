@@ -10,8 +10,8 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       data: {
-        storeName: settings.storeName || 'BETASHOP – TỔNG KHO ĐỒ GIA DỤNG VIỆT NAM',
-        hotline: settings.hotline || '1900 8237',
+        storeName: settings.storeName || 'BETASHOP – NỀN TẢNG DỊCH VỤ SỐ ĐA NHÀ CUNG CẤP',
+        hotline: settings.hotline || '0898 286 500',
         email: settings.email || 'cskh@betashop.vn',
         address: settings.address || 'Số 18 đường Phạm Hùng, P. Mỹ Đình 2, Q. Nam Từ Liêm, TP. Hà Nội',
         bankName: settings.bankName || 'Vietcombank',
@@ -25,8 +25,8 @@ export async function GET() {
     return NextResponse.json({
       success: false,
       data: {
-        storeName: 'BETASHOP – TỔNG KHO ĐỒ GIA DỤNG VIỆT NAM',
-        hotline: '1900 8237',
+        storeName: 'BETASHOP – NỀN TẢNG DỊCH VỤ SỐ ĐA NHÀ CUNG CẤP',
+        hotline: '0898 286 500',
         primaryColor: '#f53d2d',
         themePreset: 'orange',
       },

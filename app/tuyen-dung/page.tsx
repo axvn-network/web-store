@@ -55,7 +55,7 @@ export default function CareerPage() {
 
         <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 text-xs text-gray-600 flex items-center gap-3">
           <BiEnvelope className="text-2xl text-purple-600 flex-shrink-0" />
-          <span>Gửi CV trực tiếp tới phòng nhân sự: <strong>tuyendung@betashop.vn</strong> hoặc liên hệ hotline: <strong>1900 8237</strong></span>
+          <span>Gửi CV trực tiếp tới phòng nhân sự: <strong>tuyendung@betashop.vn</strong> hoặc liên hệ hotline: <strong>0898 286 500</strong></span>
         </div>
       </div>
     </div>

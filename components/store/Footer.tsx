@@ -53,7 +53,7 @@ export default function Footer() {
               <BiPhoneCall className="text-xl sm:text-2xl" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-gray-900">Hotline 1900 8237</h4>
+              <h4 className="text-xs sm:text-sm font-bold text-gray-900">Hotline 0898 286 500</h4>
               <p className="text-[11px] text-gray-500">Tư vấn miễn phí 24/7</p>
             </div>
           </div>
@@ -85,8 +85,34 @@ export default function Footer() {
               </p>
               <p className="flex items-center gap-2">
                 <BiPhoneCall className="text-base text-[#f53d2d] flex-shrink-0" />
-                <span>1900 8237 – (024) 7300 8237</span>
+                <a href="tel:0898286500" className="hover:text-[#f53d2d] font-semibold">0898 286 500</a>
               </p>
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <a
+                  href="https://zalo.me/0898286500"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-[11px] transition"
+                >
+                  Zalo: 0898 286 500
+                </a>
+                <a
+                  href="https://t.me/cuulongdiquan99"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold text-[11px] transition"
+                >
+                  Telegram: @cuulongdiquan99
+                </a>
+                <a
+                  href="https://www.facebook.com/profile.php?id=61589153105897&locale=vi_VN"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-[11px] transition"
+                >
+                  Facebook CSKH
+                </a>
+              </div>
               <p className="flex items-center gap-2">
                 <BiEnvelope className="text-base text-[#f53d2d] flex-shrink-0" />
                 <span>cskh@betashop.vn</span>

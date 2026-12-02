@@ -80,10 +80,10 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="font-bold text-gray-900 block">Hotline Bán Hàng & CSKH:</span>
-                  <a href="tel:19008237" className="text-orange-600 font-bold hover:underline">
-                    1900 8237
+                  <a href="tel:0898286500" className="text-orange-600 font-bold hover:underline">
+                    0898 286 500
                   </a>{' '}
-                  (8h00 - 21h30 hàng ngày)
+                  (Hỗ trợ 24/7)
                 </div>
               </div>
 
@@ -140,65 +140,63 @@ export default function ContactPage() {
             <div className="grid grid-cols-2 gap-3">
               {/* Zalo */}
               <a
-                href="https://zalo.me/0988888999"
+                href="https://zalo.me/0898286500"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-blue-700 transition"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-blue-700 transition min-h-[48px]"
               >
                 <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-black">
                   Zalo
                 </div>
                 <div className="min-w-0">
                   <span className="text-xs font-bold block">Zalo CSKH</span>
-                  <span className="text-[10px] text-gray-500">Phản hồi 1 phút</span>
+                  <span className="text-[10px] text-gray-500">0898 286 500</span>
                 </div>
               </a>
 
               {/* Facebook */}
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/profile.php?id=61589153105897&locale=vi_VN"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 transition"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 transition min-h-[48px]"
               >
                 <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm">
                   <FaFacebookF />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-bold block">Fanpage FB</span>
-                  <span className="text-[10px] text-gray-500">50K Followers</span>
+                  <span className="text-xs font-bold block">Facebook CSKH</span>
+                  <span className="text-[10px] text-gray-500">Hỗ trợ trực tuyến</span>
                 </div>
               </a>
 
-              {/* TikTok */}
+              {/* Hotline Call */}
               <a
-                href="https://tiktok.com"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-pink-50 hover:bg-pink-100/80 text-pink-700 transition"
+                href="tel:0898286500"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-red-50 hover:bg-red-100/80 text-red-700 transition min-h-[48px]"
               >
-                <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center text-sm">
-                  <FaTiktok />
+                <div className="w-8 h-8 rounded-lg bg-[#f53d2d] text-white flex items-center justify-center text-sm">
+                  <BiPhoneCall />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-bold block">TikTok Shop</span>
-                  <span className="text-[10px] text-gray-500">Video review sp</span>
+                  <span className="text-xs font-bold block">Gọi Hotline</span>
+                  <span className="text-[10px] text-gray-500">0898 286 500</span>
                 </div>
               </a>
 
               {/* Telegram */}
               <a
-                href="https://t.me/betashop_cskh"
+                href="https://t.me/cuulongdiquan99"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-sky-50 hover:bg-sky-100/80 text-sky-700 transition"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-sky-50 hover:bg-sky-100/80 text-sky-700 transition min-h-[48px]"
               >
                 <div className="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center text-sm">
                   <FaTelegramPlane />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-bold block">Telegram Bot</span>
-                  <span className="text-[10px] text-gray-500">CSKH & Báo giá 24/7</span>
+                  <span className="text-xs font-bold block">Telegram</span>
+                  <span className="text-[10px] text-gray-500">@cuulongdiquan99</span>
                 </div>
               </a>
             </div>

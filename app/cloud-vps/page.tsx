@@ -126,15 +126,11 @@ export default function CloudVpsPage() {
       {/* Hero Banner - Standard Store Gradient & Shape */}
       <div className="bg-gradient-to-r from-[#f53d2d] via-[#ff5522] to-[#ff7744] rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-10 text-white shadow-md relative overflow-hidden">
         <div className="relative z-10 max-w-3xl">
-          {/* Agency Partner Badge */}
+          {/* Cloud Status Badge */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold border border-white/25">
-              <FiAward className="text-yellow-300" />
-              Đại lý Ủy quyền: Nam Vũ (VIP 1 - Chiết khấu 15%)
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm">
               <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              XVPS Gateway 100% NVMe
+              Hạ Tầng Cloud 100% NVMe – Kích Hoạt Tự Động 24/7
             </span>
           </div>
 
@@ -444,7 +440,7 @@ export default function CloudVpsPage() {
             <div>
               <h4 className="text-xs sm:text-sm font-bold text-gray-900">Bảo Mật & Hỗ Trợ 24/7</h4>
               <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-                Tường lửa chống tấn công DDoS phần cứng, sao lưu dữ liệu tự động và kỹ sư trực tổng đài 1900 8237 phục vụ 24/7.
+                Tường lửa chống tấn công DDoS phần cứng, sao lưu dữ liệu tự động và kỹ sư trực tổng đài 0898 286 500 phục vụ 24/7.
               </p>
             </div>
           </div>

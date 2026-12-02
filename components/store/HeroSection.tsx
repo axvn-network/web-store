@@ -141,14 +141,14 @@ export default function HeroSection() {
           </div>
 
           {/* Hotline Box Promo inside news */}
-          <div className="mt-3 p-2.5 bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl border border-orange-200 flex items-center justify-between text-xs">
+          <div className="mt-3 p-2.5 bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl border border-orange-200 flex items-center justify-between text-xs gap-2">
             <div>
-              <span className="block text-[11px] text-gray-600">Đặt hàng hỏa tốc qua Zalo/Call:</span>
-              <strong className="text-sm font-black text-[#f53d2d]">1900 8237</strong>
+              <span className="block text-[11px] text-gray-600">Đặt hàng nhanh qua Zalo/Call:</span>
+              <strong className="text-sm font-black text-[#f53d2d]">0898 286 500</strong>
             </div>
             <a
-              href="tel:19008237"
-              className="bg-[#f53d2d] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-[#e03122] transition active:scale-95 shadow"
+              href="tel:0898286500"
+              className="bg-[#f53d2d] text-white text-[11px] font-bold px-3 py-2 rounded-lg hover:bg-[#e03122] transition active:scale-95 shadow min-h-[36px] inline-flex items-center"
             >
               Gọi Ngay
             </a>

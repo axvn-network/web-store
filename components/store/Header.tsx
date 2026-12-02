@@ -78,13 +78,13 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
           <div className="flex items-center space-x-6">
             <span className="flex items-center gap-1.5 text-orange-600 font-medium">
-              <BiShieldQuarter className="text-base" /> Cam kết 100% hàng chính hãng – Đổi trả 30 ngày
+              <BiShieldQuarter className="text-base" /> Cam kết 100% chính hãng – Giao tự động 24/7
             </span>
-            <span>Hệ thống 15 showroom toàn quốc</span>
+            <span>Hạ tầng Cloud, Proxy & Dịch vụ số uy tín</span>
           </div>
           <div className="flex items-center space-x-3.5">
-            <a href="tel:19008237" className="hover:text-orange-600 transition">
-              Hotline: <strong className="text-orange-600 font-bold">1900 8237</strong>
+            <a href="tel:0898286500" className="hover:text-orange-600 transition">
+              Hotline: <strong className="text-orange-600 font-bold">0898 286 500</strong>
             </a>
             <span className="text-gray-300">|</span>
             <Link href="/cong-tac-vien" className="hover:text-orange-600 transition font-medium text-purple-700">
@@ -242,7 +242,7 @@ export default function Header() {
           <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
             {/* Desktop Hotline Widget */}
             <a
-              href="tel:19008237"
+              href="tel:0898286500"
               className="hidden xl:flex items-center gap-2 hover:bg-white/10 px-2.5 py-1.5 rounded-lg transition"
             >
               <div className="p-2 bg-white/20 rounded-full">
@@ -250,7 +250,7 @@ export default function Header() {
               </div>
               <div className="text-left text-xs leading-tight">
                 <span className="text-white/80 block">Tư vấn miễn phí</span>
-                <span className="font-extrabold text-sm text-yellow-300">1900 8237</span>
+                <span className="font-extrabold text-sm text-yellow-300">0898 286 500</span>
               </div>
             </a>
 
@@ -263,8 +263,8 @@ export default function Header() {
                 <BiMapPin className="text-xl text-white" />
               </div>
               <div className="text-left text-xs leading-tight">
-                <span className="text-white/80 block">{t.showrooms}</span>
-                <span className="font-semibold text-white">15 Điểm</span>
+                <span className="text-white/80 block">Chi nhánh</span>
+                <span className="font-semibold text-white">Toàn quốc</span>
               </div>
             </Link>
 
@@ -550,13 +550,13 @@ export default function Header() {
             {/* Quick Links */}
             <div className="p-3 bg-gray-50 border-b border-gray-200">
               <a
-                href="tel:19008237"
-                className="flex items-center gap-3 p-2 bg-white rounded-lg border border-orange-200 text-orange-600 shadow-sm"
+                href="tel:0898286500"
+                className="flex items-center gap-3 p-2.5 bg-white rounded-lg border border-orange-200 text-orange-600 shadow-sm min-h-[44px]"
               >
                 <BiPhoneCall className="text-xl" />
                 <div className="text-xs">
-                  <span className="block text-gray-500">Hotline đặt hàng nhanh:</span>
-                  <strong className="text-sm font-bold">1900 8237 (Miễn phí)</strong>
+                  <span className="block text-gray-500">Hotline hỗ trợ 24/7:</span>
+                  <strong className="text-sm font-bold">0898 286 500</strong>
                 </div>
               </a>
             </div>

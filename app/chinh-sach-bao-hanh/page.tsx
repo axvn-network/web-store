@@ -59,11 +59,11 @@ export default function WarrantyPolicyPage() {
               <p className="text-xs text-gray-600">Liên hệ tổng đài bảo hành & kỹ thuật Betashop (8h00 - 21h30)</p>
             </div>
             <a
-              href="tel:19008237"
-              className="flex items-center gap-1.5 px-4 py-2 bg-orange-600 text-white font-bold text-xs rounded-lg hover:bg-orange-700 transition"
+              href="tel:0898286500"
+              className="flex items-center gap-1.5 px-4 py-2.5 bg-orange-600 text-white font-bold text-xs rounded-lg hover:bg-orange-700 transition min-h-[40px]"
             >
               <BiPhoneCall className="text-base" />
-              <span>1900 8237</span>
+              <span>0898 286 500</span>
             </a>
           </div>
         </div>

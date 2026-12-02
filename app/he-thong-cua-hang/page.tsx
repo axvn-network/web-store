@@ -9,19 +9,19 @@ export default function StoreLocationsPage() {
     {
       city: 'Hà Nội (Trụ sở & Tổng kho miền Bắc)',
       addr: 'Số 18 đường Phạm Hùng, P. Mỹ Đình 2, Q. Nam Từ Liêm, TP. Hà Nội',
-      phone: '1900 8237 – 0988 123 456',
+      phone: '0898 286 500',
       hours: '08:00 - 21:30 (Thứ 2 - Chủ Nhật)',
     },
     {
       city: 'TP. Hồ Chí Minh (Tổng kho miền Nam)',
       addr: 'Số 256 đường Nguyễn Thị Thập, P. Tân Quy, Quận 7, TP. Hồ Chí Minh',
-      phone: '1900 8237 – 0977 654 321',
+      phone: '0898 286 500',
       hours: '08:00 - 21:30 (Thứ 2 - Chủ Nhật)',
     },
     {
       city: 'Đà Nẵng (Chi nhánh miền Trung)',
       addr: 'Số 89 đường Nguyễn Văn Linh, P. Nam Dương, Q. Hải Châu, TP. Đà Nẵng',
-      phone: '1900 8237 – 0912 345 678',
+      phone: '0898 286 500',
       hours: '08:00 - 21:00 (Thứ 2 - Chủ Nhật)',
     },
   ];

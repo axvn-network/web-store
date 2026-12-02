@@ -347,16 +347,16 @@ function ProductsContent() {
             </div>
           </div>
 
-          {/* Cloud VPS Partner Highlight Banner */}
+          {/* Cloud VPS Highlight Banner */}
           {cleanCategory(selectedCategory) === 'cloud-vps' && (
             <div className="bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50 border border-orange-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-orange-600 tracking-wider">Hạ tầng ảo hóa XVPS</span>
+                <span className="text-[10px] uppercase font-bold text-orange-600 tracking-wider">Hạ tầng Cloud & VPS 24/7</span>
                 <h3 className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5">
-                  Đại lý ủy quyền cấp cao: Nam Vũ (VIP 1 - Chiết khấu 15%)
+                  Máy Chủ Ảo Cloud VPS NVMe & Quốc Tế Khởi Tạo Tự Động
                 </h3>
                 <p className="text-[11px] text-gray-600 mt-0.5">
-                  Các gói Cloud Hosting, VPS VMware và KVM 100% NVMe. Bấm nút bên cạnh để xem bảng cấu hình chi tiết, chọn hệ điều hành tự động và đặt theo chu kỳ giảm giá 15%.
+                  Các gói Cloud Hosting, VPS VMware và KVM 100% NVMe. Bấm nút bên cạnh để xem bảng cấu hình chi tiết, chọn hệ điều hành tự động và đặt theo chu kỳ ưu đãi.
                 </p>
               </div>
               <Link

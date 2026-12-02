@@ -24,9 +24,9 @@ export default function FloatingContactWidget() {
               style={{ backgroundColor: '#e60808' }}
             >
               <a
-                href="tel:19008237"
-                aria-label="Gọi hotline 1900 8237"
-                className="w-full h-full flex items-center justify-center p-2.5"
+                href="tel:0898286500"
+                aria-label="Gọi hotline 0898 286 500"
+                className="w-full h-full flex items-center justify-center p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
               >
                 {!phoneError ? (
                   <img
@@ -41,7 +41,7 @@ export default function FloatingContactWidget() {
               </a>
             </div>
           </div>
-          <span className="phone-vr-label">Hotline: 1900 8237</span>
+          <span className="phone-vr-label">Hotline: 0898 286 500</span>
         </div>
 
         {/* Fanpage Facebook VR */}
@@ -58,9 +58,9 @@ export default function FloatingContactWidget() {
               <a
                 target="_blank"
                 rel="noreferrer"
-                href="https://m.me/taikhoanre1"
-                aria-label="Nhắn tin Facebook Messenger"
-                className="w-full h-full flex items-center justify-center p-2.5"
+                href="https://www.facebook.com/profile.php?id=61589153105897&locale=vi_VN"
+                aria-label="Nhắn tin Facebook CSKH"
+                className="w-full h-full flex items-center justify-center p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
               >
                 {!fbError ? (
                   <img
@@ -75,7 +75,7 @@ export default function FloatingContactWidget() {
               </a>
             </div>
           </div>
-          <span className="phone-vr-label">Facebook: taikhoanre1</span>
+          <span className="phone-vr-label">Facebook CSKH 24/7</span>
         </div>
 
         {/* Zalo VR */}
@@ -92,9 +92,9 @@ export default function FloatingContactWidget() {
               <a
                 target="_blank"
                 rel="noreferrer"
-                href="https://zalo.me/0379196620"
-                aria-label="Chat Zalo 0379196620"
-                className="w-full h-full flex items-center justify-center p-2"
+                href="https://zalo.me/0898286500"
+                aria-label="Chat Zalo 0898286500"
+                className="w-full h-full flex items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
               >
                 {!zaloError ? (
                   <img
@@ -109,7 +109,7 @@ export default function FloatingContactWidget() {
               </a>
             </div>
           </div>
-          <span className="phone-vr-label">Zalo: 0379 196 620</span>
+          <span className="phone-vr-label">Zalo: 0898 286 500</span>
         </div>
 
         {/* Telegram VR */}
@@ -126,15 +126,15 @@ export default function FloatingContactWidget() {
               <a
                 target="_blank"
                 rel="noreferrer"
-                href="https://t.me/betashop_cskh"
-                aria-label="Kênh Telegram CSKH"
-                className="w-full h-full flex items-center justify-center text-white"
+                href="https://t.me/cuulongdiquan99"
+                aria-label="Telegram @cuulongdiquan99"
+                className="w-full h-full flex items-center justify-center text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
               >
                 <FaTelegramPlane className="text-xl" />
               </a>
             </div>
           </div>
-          <span className="phone-vr-label">Telegram CSKH 24/7</span>
+          <span className="phone-vr-label">Telegram: @cuulongdiquan99</span>
         </div>
       </div>
     </div>

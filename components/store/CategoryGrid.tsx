@@ -26,19 +26,19 @@ export default function CategoryGrid() {
         </Link>
       </div>
 
-      {/* Grid of Categories - Responsive on mobile (4 cols on mobile, 8 on desktop) */}
-      <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3.5">
+      {/* Grid of Categories - 2 cols on mobile, 4 on tablet, 5 on desktop */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
         {STORE_CATEGORIES.map((cat) => (
           <Link
             key={cat.id}
             href={`/san-pham?danh-muc=${cat.slug.replace('/danh-muc/', '')}`}
-            className="group flex flex-col items-center text-center p-2 rounded-xl hover:bg-orange-50/70 border border-transparent hover:border-orange-200 transition-all duration-200"
+            className="group flex flex-col items-center text-center p-2.5 sm:p-3 rounded-xl bg-gray-50/50 hover:bg-orange-50/80 border border-gray-100 hover:border-orange-200 transition-all duration-200 min-h-[110px]"
           >
-            <div className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gray-50 rounded-2xl flex items-center justify-center p-1.5 overflow-hidden group-hover:scale-105 transition-transform duration-200 shadow-inner">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white rounded-2xl flex items-center justify-center p-1.5 overflow-hidden group-hover:scale-105 transition-transform duration-200 shadow-sm border border-gray-100">
               <img
                 src={cat.image}
                 alt={cat.title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover rounded-xl"
                 loading="lazy"
               />
             </div>

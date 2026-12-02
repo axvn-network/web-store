@@ -187,10 +187,10 @@ export default function CheckoutPage() {
             Tiếp tục mua sắm
           </Link>
           <a
-            href="tel:19008237"
+            href="tel:0898286500"
             className="px-6 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-bold text-xs sm:text-sm hover:bg-gray-200 transition"
           >
-            Hỗ trợ đơn hàng: 1900 8237
+            Hỗ trợ đơn hàng: 0898 286 500
           </a>
         </div>
       </div>

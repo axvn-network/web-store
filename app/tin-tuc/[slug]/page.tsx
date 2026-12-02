@@ -280,26 +280,29 @@ export default function NewsDetailPage() {
             </div>
             <div className="flex items-center gap-2">
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/profile.php?id=61589153105897&locale=vi_VN"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs hover:opacity-90 transition"
+                aria-label="Chia sẻ Facebook"
+                className="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs hover:opacity-90 transition"
               >
                 <FaFacebookF />
               </a>
               <a
-                href="https://zalo.me"
+                href="https://zalo.me/0898286500"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs hover:opacity-90 transition font-bold"
+                aria-label="Liên hệ Zalo"
+                className="w-9 h-9 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs hover:opacity-90 transition font-bold"
               >
                 Zalo
               </a>
               <a
-                href="https://telegram.org"
+                href="https://t.me/cuulongdiquan99"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs hover:opacity-90 transition"
+                aria-label="Liên hệ Telegram"
+                className="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs hover:opacity-90 transition"
               >
                 <FaTelegramPlane />
               </a>

@@ -64,9 +64,9 @@ export default function ProductCard({ product }: Props) {
           <button
             type="button"
             onClick={handleToggleWishlist}
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-red-500 shadow-md flex items-center justify-center transition active:scale-90 z-10"
+            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/95 hover:bg-white text-gray-500 hover:text-red-500 shadow-md flex items-center justify-center transition active:scale-90 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f53d2d]"
             title={favorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
-            aria-label="Yêu thích"
+            aria-label={favorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
           >
             {favorited ? (
               <AiFillHeart className="text-red-500 text-base" />
@@ -75,13 +75,13 @@ export default function ProductCard({ product }: Props) {
             )}
           </button>
 
-          {/* Installment Badge */}
-          <span className="absolute bottom-2 left-2 bg-yellow-400 text-gray-900 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded">
-            Trả góp 0%
+          {/* Instant Delivery Badge */}
+          <span className="absolute bottom-2 left-2 bg-amber-400 text-gray-950 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded shadow-xs">
+            Giao tự động
           </span>
 
           {/* Brand Tag */}
-          <span className="absolute bottom-2 right-2 bg-black/60 text-white text-[9px] sm:text-[10px] font-medium px-1.5 py-0.5 rounded backdrop-blur-sm">
+          <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[9px] sm:text-[10px] font-medium px-1.5 py-0.5 rounded backdrop-blur-sm max-w-[48%] truncate">
             {product.brand}
           </span>
         </div>
@@ -119,7 +119,7 @@ export default function ProductCard({ product }: Props) {
         <button
           type="button"
           onClick={handleAddToCart}
-          className={`w-full py-1.5 sm:py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 ${
+          className={`w-full py-2 px-3 min-h-[38px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f53d2d] ${
             added
               ? 'bg-emerald-600 text-white'
               : 'bg-orange-50 hover:bg-[#f53d2d] text-[#f53d2d] hover:text-white border border-orange-200 hover:border-[#f53d2d]'
