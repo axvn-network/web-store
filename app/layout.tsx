@@ -20,10 +20,12 @@ export const metadata: Metadata = {
   description: 'Hệ thống cung cấp Cloud Server & VPS Quốc tế, Proxy 4G/Dân cư tốc độ cao, Tài khoản Ads, Dịch vụ MMO và Phần mềm bản quyền giao tự động 24/7.',
   keywords: 'cloud vps, proxy 4g, proxy dan cu, tai khoan quang cao, via xmdt, dich vu mmo, phan mem ban quyen, betashop',
   manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: 'BetaShop',
+  icons: {
+    icon: '/icon.png',
+    apple: '/icon-192.png',
+  },
+  other: {
+    'mobile-web-app-capable': 'yes',
   },
 };
 
