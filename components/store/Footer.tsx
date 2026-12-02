@@ -157,8 +157,8 @@ export default function Footer() {
           </div>
 
           <div className="text-center md:text-right">
-            <p>&copy; {new Date().getFullYear()} Betashop.vn. Bảo lưu mọi quyền.</p>
-            <p className="text-[10px] text-gray-400 mt-0.5">Website thương mại điện tử chuyên đồ gia dụng chuẩn Responsive</p>
+            <p>&copy; 2026 Betashop.vn. Bảo lưu mọi quyền.</p>
+            <p className="text-[10px] text-gray-400 mt-0.5">Nền tảng dịch vụ số, Cloud VPS & Proxy chuẩn Responsive</p>
           </div>
         </div>
       </div>

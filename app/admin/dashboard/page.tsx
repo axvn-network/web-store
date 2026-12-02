@@ -101,9 +101,9 @@ export default function AdminDashboardPage() {
   ];
 
   // Top 10 Best Sellers Bar Chart
-  const topProductsChart = data.products.slice(0, 7).map((p) => ({
+  const topProductsChart = data.products.slice(0, 7).map((p, idx) => ({
     name: p.title.length > 18 ? `${p.title.slice(0, 18)}...` : p.title,
-    daBan: p.sold || Math.floor(20 + Math.random() * 80),
+    daBan: p.sold || (25 + ((idx * 17) % 60)),
     doanhThuTrieu: Math.round(((p.sold || 30) * p.price) / 1000000),
   }));
 

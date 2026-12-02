@@ -43,6 +43,21 @@ export default function ProductCard({ product }: Props) {
 
   return (
     <div className="group relative bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden">
+      {/* Wishlist Heart Button (sibling to Link so button is never nested inside anchor) */}
+      <button
+        type="button"
+        onClick={handleToggleWishlist}
+        className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 rounded-full bg-white/95 hover:bg-white text-gray-500 hover:text-red-500 shadow-md flex items-center justify-center transition active:scale-90 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f53d2d]"
+        title={favorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
+        aria-label={favorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
+      >
+        {favorited ? (
+          <AiFillHeart className="text-red-500 text-base" />
+        ) : (
+          <AiOutlineHeart className="text-base" />
+        )}
+      </button>
+
       <Link href={`/san-pham/${product.slug}`} className="flex flex-col flex-1 p-2.5 sm:p-3">
         {/* Image Container with Badges */}
         <div className="relative w-full aspect-square bg-gray-50 rounded-lg overflow-hidden mb-2.5 flex items-center justify-center">
@@ -59,21 +74,6 @@ export default function ProductCard({ product }: Props) {
               -{discountPercent}%
             </span>
           )}
-
-          {/* Wishlist Heart Button */}
-          <button
-            type="button"
-            onClick={handleToggleWishlist}
-            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/95 hover:bg-white text-gray-500 hover:text-red-500 shadow-md flex items-center justify-center transition active:scale-90 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f53d2d]"
-            title={favorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
-            aria-label={favorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
-          >
-            {favorited ? (
-              <AiFillHeart className="text-red-500 text-base" />
-            ) : (
-              <AiOutlineHeart className="text-base" />
-            )}
-          </button>
 
           {/* Instant Delivery Badge */}
           <span className="absolute bottom-2 left-2 bg-amber-400 text-gray-950 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded shadow-xs">

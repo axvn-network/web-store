@@ -218,7 +218,7 @@ export default function AutomationDashboardPage() {
                       <span>{item.decision}</span>
                     </span>
                     <span className="text-[10px] text-slate-500">
-                      {new Date(item.createdAt).toLocaleTimeString('vi-VN')}
+                      {new Date(item.createdAt).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-1 font-mono truncate">

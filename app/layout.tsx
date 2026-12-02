@@ -40,8 +40,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={`${inter.variable} h-full antialiased`}>
+    <html lang="vi" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `.nl-wrap,#nl-card,#nl-badge,.nl-card{display:none!important;visibility:hidden!important;pointer-events:none!important;}`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -51,29 +56,11 @@ export default function RootLayout({
                   document.documentElement.style.setProperty('--color-primary', c);
                 }
               } catch(e) {}
-              
-              // Loại bỏ hoàn toàn Netlify badge / card khỏi giao diện
-              (function removeNetlifyBadge() {
-                function purge() {
-                  var els = document.querySelectorAll('.nl-wrap, #nl-card, #nl-badge, .nl-card, [id*="nl-"]');
-                  for (var i = 0; i < els.length; i++) {
-                    els[i].remove();
-                  }
-                }
-                if (typeof window !== 'undefined') {
-                  document.addEventListener('DOMContentLoaded', purge);
-                  window.addEventListener('load', purge);
-                  if (typeof MutationObserver !== 'undefined') {
-                    var obs = new MutationObserver(function() { purge(); });
-                    obs.observe(document.documentElement, { childList: true, subtree: true });
-                  }
-                }
-              })();
             `,
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#f5f5fa] text-gray-900 font-sans">
+      <body className="min-h-full flex flex-col bg-[#f5f5fa] text-gray-900 font-sans" suppressHydrationWarning>
         <ThemeProvider>
           <LanguageProvider>
             <CustomerProvider>
