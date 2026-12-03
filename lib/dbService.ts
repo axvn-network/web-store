@@ -55,42 +55,28 @@ function initDb(): AppDatabase {
       slug: c.slug.replace('/danh-muc/', ''),
       itemCount: c.itemCount || 10,
     })),
-    brands: ['Philips', 'Panasonic', 'Cuckoo', 'Sunhouse', 'Dreame', 'Xiaomi', 'Lock&Lock', 'Tefal', 'Sharp', 'Dyson', 'Hurom'],
+    brands: [
+      'DigitalOcean',
+      'AWS Cloud',
+      'Vultr',
+      'Linode',
+      'Kamatera',
+      'Cloud KVM',
+      'Proxy 4G VN',
+      'Proxy Network',
+      'Meta Ads',
+      'TikTok Ads',
+      'Instagram',
+      'Telegram',
+      'Microsoft',
+    ],
     shops: [
-      'Showroom Cầu Giấy (Tổng Kho Hà Nội)',
-      'Showroom Đống Đa - Hà Nội',
-      'Showroom Quận 3 (Tổng Kho TP.HCM)',
-      'Showroom Gò Vấp - TP.HCM',
-      'Showroom Hải Châu - Đà Nẵng',
+      'BetaShop Cloud & VPS Hub (Hà Nội)',
+      'BetaShop Proxy 4G & MMO Node (TP.HCM)',
+      'Cổng API Cấp Phát Tự Động 24/7',
     ],
-    units: ['Chiếc', 'Bộ', 'Cái', 'Hộp', 'Máy'],
-    orders: [
-      {
-        id: 'ord-1',
-        code: 'BS2611-9A82B',
-        customerName: 'Trần Văn Hải',
-        phone: '0988 123 456',
-        address: 'Số 45 phố Nguyễn Khang, P. Yên Hòa',
-        province: 'Hà Nội',
-        district: 'Cầu Giấy',
-        items: [
-          {
-            productId: 'sp-03',
-            title: 'Bếp từ đôi Inverter Sunhouse Mama MMB9201DIH',
-            price: 5290000,
-            quantity: 1,
-            image: 'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=300&q=80',
-          },
-        ],
-        totalAmount: 5290000,
-        shippingFee: 0,
-        finalTotal: 5290000,
-        status: 'COMPLETED',
-        statusText: 'Đã hoàn thành',
-        paymentMethod: 'VIETQR',
-        createdAt: '16/11/2026 10:15',
-      },
-    ],
+    units: ['Gói', 'Key', 'Tài khoản', 'VPS', 'Proxy', 'Lượt'],
+    orders: [],
   };
 
   try {
@@ -171,7 +157,7 @@ export async function getPublicProducts(filter?: {
   try {
     let query = supabaseAdmin
       .from('Product')
-      .select('*, category:Category(name, slug), brand:Brand(name, slug)')
+      .select('*, category:Category(name, slug, parent:parentId(name, slug)), brand:Brand(name, slug)')
       .eq('status', 'ACTIVE')
       .order('createdAt', { ascending: false });
 
