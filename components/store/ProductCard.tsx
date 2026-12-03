@@ -86,6 +86,22 @@ export default function ProductCard({ product }: Props) {
           </span>
         </div>
 
+        {/* Taxonomy Chips: Platform & Model Type */}
+        {(product.platform || product.modelType) && (
+          <div className="flex items-center gap-1 mb-1 flex-wrap">
+            {product.platform && (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 truncate max-w-[55%]">
+                {product.platform}
+              </span>
+            )}
+            {product.modelType && (
+              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 truncate max-w-[43%]">
+                {product.modelType}
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Title */}
         <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] group-hover:text-[#f53d2d] transition leading-snug">
           {product.title}

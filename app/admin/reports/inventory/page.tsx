@@ -43,7 +43,7 @@ export default function InventoryReportPage() {
             <span>Báo Cáo Định Giá Tồn Kho Đa Chi Nhánh</span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Tổng hợp giá trị vốn lưu động đang nằm trong kho hàng gia dụng Hà Nội & TP.HCM.
+            Tổng hợp giá trị vốn lưu động thực tế của các sản phẩm &amp; gói dịch vụ trong kho dữ liệu.
           </p>
         </div>
 
@@ -59,8 +59,8 @@ export default function InventoryReportPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-1">
-          <span className="text-xs text-slate-400 font-semibold">Tổng Số Lượng Tồn Kho</span>
-          <h3 className="text-2xl font-black text-white">{totalActual.toLocaleString('vi-VN')} chiếc</h3>
+          <span className="text-xs text-slate-400 font-semibold">Tổng Số Lượng Tồn Kho Thực Tế</span>
+          <h3 className="text-2xl font-black text-white">{totalActual.toLocaleString('vi-VN')} đơn vị</h3>
         </div>
         <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-1">
           <span className="text-xs text-slate-400 font-semibold">Tổng Giá Trị Vốn Lưu Động</span>

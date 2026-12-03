@@ -21,8 +21,8 @@ import { AdminNotification } from '@/lib/adminDb';
 const PATH_TITLES: Record<string, string> = {
   '/admin': 'Bảng Điều Khiển Tổng Quan',
   '/admin/dashboard': 'Bảng Điều Khiển Tổng Quan',
-  '/admin/products': 'Quản Lý Sản Phẩm Gia Dụng',
-  '/admin/products/variants': 'Quản Lý Biến Thể Gia Dụng',
+  '/admin/products': 'Quản Lý Sản Phẩm Số & Dịch Vụ',
+  '/admin/products/variants': 'Quản Lý Cấu Hình & Gói Dịch Vụ',
   '/admin/products/new': 'Thêm Sản Phẩm Mới',
   '/admin/categories': 'Danh Mục Hàng Hóa',
   '/admin/brands': 'Thương Hiệu & Xuất Xứ',
@@ -50,6 +50,11 @@ const PATH_TITLES: Record<string, string> = {
   '/admin/roles': 'Phân Quyền Vai Trò (RBAC)',
   '/admin/settings': 'Cài Đặt Hệ Thống',
   '/admin/notifications': 'Trung Tâm Thông Báo',
+  '/admin/ai-hub': 'AI Hub, API Marketplace & Studio Sáng Tạo',
+  '/admin/pricing': 'Tính Giá & Biên Lợi Nhuận',
+  '/admin/finance': 'Sổ Quỹ Thu Chi & Báo Giá B2B',
+  '/admin/providers': 'Quản Lý Nhà Cung Cấp & Cổng API',
+  '/admin/automation': 'Trung Tâm Tự Động Hóa (Zero-Touch)',
 };
 
 export default function AdminTopbar({

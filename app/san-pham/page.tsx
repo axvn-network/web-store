@@ -14,7 +14,14 @@ import {
   BiStar,
   BiCart
 } from 'react-icons/bi';
-import { STORE_PRODUCTS, STORE_CATEGORIES, Product } from '@/data/storeData';
+import {
+  STORE_PRODUCTS,
+  STORE_CATEGORIES,
+  STORE_TAXONOMY,
+  STORE_PLATFORMS,
+  STORE_MODEL_TYPES,
+  Product,
+} from '@/data/storeData';
 import ProductCard from '@/components/store/ProductCard';
 import { formatVND } from '@/lib/utils';
 import { useCart } from '@/lib/cartStore';
@@ -23,10 +30,16 @@ function ProductsContent() {
   const { addToCart } = useCart();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('danh-muc') || 'all';
+  const initialSubCategory = searchParams.get('hang-muc') || 'all';
+  const initialPlatform = searchParams.get('nen-tang') || 'all';
+  const initialModelType = searchParams.get('kieu-mau') || 'all';
   const initialSearch = searchParams.get('search') || '';
   const initialFilter = searchParams.get('filter') || '';
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string>(initialSubCategory);
+  const [selectedPlatform, setSelectedPlatform] = useState<string>(initialPlatform);
+  const [selectedModelType, setSelectedModelType] = useState<string>(initialModelType);
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [priceRange, setPriceRange] = useState<string>('all');
   const [minRating, setMinRating] = useState<number>(0);
@@ -38,8 +51,11 @@ function ProductsContent() {
   // Sync URL query params when clicking navbar/category links
   useEffect(() => {
     setSelectedCategory(initialCategory);
+    setSelectedSubCategory(initialSubCategory);
+    setSelectedPlatform(initialPlatform);
+    setSelectedModelType(initialModelType);
     setVisibleCount(24);
-  }, [initialCategory, initialSearch, initialFilter]);
+  }, [initialCategory, initialSubCategory, initialPlatform, initialModelType, initialSearch, initialFilter]);
 
   const cleanCategory = (slug?: string) => (slug || '').replace(/^\//, '').replace(/^danh-muc\//, '');
 
@@ -60,6 +76,22 @@ function ProductsContent() {
         if (normProduct !== normSelected && normParent !== normSelected) return false;
       }
 
+      // Subcategory (Hạng mục) filter
+      if (selectedSubCategory !== 'all') {
+        const normSub = cleanCategory(selectedSubCategory);
+        if (cleanCategory(product.subCategorySlug || product.categorySlug) !== normSub) return false;
+      }
+
+      // Platform (Nền tảng) filter
+      if (selectedPlatform !== 'all') {
+        if (product.platformSlug !== selectedPlatform) return false;
+      }
+
+      // Model Type (Kiểu mẫu) filter
+      if (selectedModelType !== 'all') {
+        if (product.modelTypeSlug !== selectedModelType) return false;
+      }
+
       // Brand filter
       if (selectedBrand !== 'all') {
         if (product.brand !== selectedBrand) return false;
@@ -71,6 +103,8 @@ function ProductsContent() {
         const matched =
           product.title.toLowerCase().includes(q) ||
           product.category.toLowerCase().includes(q) ||
+          (product.platform || '').toLowerCase().includes(q) ||
+          (product.modelType || '').toLowerCase().includes(q) ||
           product.brand.toLowerCase().includes(q);
         if (!matched) return false;
       }
@@ -101,10 +135,30 @@ function ProductsContent() {
       if (sortBy === 'rating') return b.rating - a.rating;
       return 0;
     });
-  }, [selectedCategory, selectedBrand, priceRange, minRating, sortBy, initialSearch, initialFilter]);
+  }, [selectedCategory, selectedSubCategory, selectedPlatform, selectedModelType, selectedBrand, priceRange, minRating, sortBy, initialSearch, initialFilter]);
+
+  const activeTaxGroup = useMemo(
+    () => STORE_TAXONOMY.find((g) => g.slug === cleanCategory(selectedCategory)) || null,
+    [selectedCategory]
+  );
+  const activeSubCategories = useMemo(() => {
+    if (activeTaxGroup) return activeTaxGroup.subCategories;
+    return STORE_TAXONOMY.flatMap((g) => g.subCategories).slice(0, 12);
+  }, [activeTaxGroup]);
+  const activePlatforms = useMemo(() => {
+    if (activeTaxGroup) return activeTaxGroup.platforms;
+    return STORE_PLATFORMS.slice(0, 14);
+  }, [activeTaxGroup]);
+  const activeModelTypes = useMemo(() => {
+    if (activeTaxGroup) return activeTaxGroup.modelTypes;
+    return STORE_MODEL_TYPES.slice(0, 12);
+  }, [activeTaxGroup]);
 
   const clearAllFilters = () => {
     setSelectedCategory('all');
+    setSelectedSubCategory('all');
+    setSelectedPlatform('all');
+    setSelectedModelType('all');
     setSelectedBrand('all');
     setPriceRange('all');
     setMinRating(0);
@@ -137,9 +191,9 @@ function ProductsContent() {
         <aside className="hidden lg:block lg:col-span-1 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-6 h-fit sticky top-24">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">
             <h3 className="font-extrabold text-sm text-gray-900 flex items-center gap-2">
-              <BiFilterAlt className="text-orange-600 text-lg" /> BỘ LỌC TÌM KIẾM
+              <BiFilterAlt className="text-orange-600 text-lg" /> BỘ LỌC PHÂN LOẠI
             </h3>
-            {(selectedCategory !== 'all' || selectedBrand !== 'all' || priceRange !== 'all') && (
+            {(selectedCategory !== 'all' || selectedSubCategory !== 'all' || selectedPlatform !== 'all' || selectedModelType !== 'all' || selectedBrand !== 'all' || priceRange !== 'all') && (
               <button
                 type="button"
                 onClick={clearAllFilters}
@@ -153,12 +207,15 @@ function ProductsContent() {
           {/* Categories */}
           <div>
             <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-2.5">
-              Danh mục sản phẩm & dịch vụ
+              1. Danh mục chính
             </h4>
             <div className="space-y-1 text-xs">
               <button
                 type="button"
-                onClick={() => setSelectedCategory('all')}
+                onClick={() => {
+                  setSelectedCategory('all');
+                  setSelectedSubCategory('all');
+                }}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg font-medium transition ${
                   selectedCategory === 'all'
                     ? 'bg-orange-50 text-orange-600 font-bold'
@@ -174,7 +231,10 @@ function ProductsContent() {
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => setSelectedCategory(slug)}
+                    onClick={() => {
+                      setSelectedCategory(slug);
+                      setSelectedSubCategory('all');
+                    }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg font-medium transition flex items-center justify-between ${
                       isSelected
                         ? 'bg-orange-50 text-orange-600 font-bold'
@@ -188,6 +248,104 @@ function ProductsContent() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* SubCategories (Hạng mục con) */}
+          <div className="border-t border-gray-100 pt-4">
+            <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-2.5">
+              2. Hạng mục chi tiết
+            </h4>
+            <div className="space-y-1 text-xs max-h-48 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => setSelectedSubCategory('all')}
+                className={`w-full text-left px-2.5 py-1 rounded-lg transition ${
+                  selectedSubCategory === 'all' ? 'bg-orange-50 text-orange-600 font-bold' : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                Tất cả hạng mục
+              </button>
+              {activeSubCategories.map((sub) => (
+                <button
+                  key={sub.slug}
+                  type="button"
+                  onClick={() => setSelectedSubCategory(sub.slug)}
+                  className={`w-full text-left px-2.5 py-1 rounded-lg transition flex items-center justify-between ${
+                    selectedSubCategory === sub.slug
+                      ? 'bg-orange-50 text-orange-600 font-bold'
+                      : 'text-gray-600 hover:bg-gray-50'
+                  }`}
+                >
+                  <span className="truncate">{sub.name}</span>
+                  <span className="text-[10px] text-gray-400 shrink-0 ml-1">({sub.count})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Platform (Nền tảng) Filter */}
+          <div className="border-t border-gray-100 pt-4">
+            <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-2.5">
+              3. Nền tảng (Platform)
+            </h4>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedPlatform('all')}
+                className={`px-2.5 py-1 rounded-full text-[11px] transition ${
+                  selectedPlatform === 'all' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Tất cả
+              </button>
+              {activePlatforms.map((pf) => (
+                <button
+                  key={pf.slug}
+                  type="button"
+                  onClick={() => setSelectedPlatform(pf.slug)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] transition ${
+                    selectedPlatform === pf.slug
+                      ? 'bg-blue-600 text-white font-bold'
+                      : 'bg-blue-50/70 text-blue-700 hover:bg-blue-100'
+                  }`}
+                >
+                  {pf.name} ({pf.count})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Model Type (Kiểu mẫu) Filter */}
+          <div className="border-t border-gray-100 pt-4">
+            <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-2.5">
+              4. Kiểu mẫu dịch vụ
+            </h4>
+            <div className="space-y-1 text-xs max-h-44 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => setSelectedModelType('all')}
+                className={`w-full text-left px-2.5 py-1 rounded-lg transition ${
+                  selectedModelType === 'all' ? 'bg-purple-50 text-purple-700 font-bold' : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                Tất cả kiểu mẫu
+              </button>
+              {activeModelTypes.map((mt) => (
+                <button
+                  key={mt.slug}
+                  type="button"
+                  onClick={() => setSelectedModelType(mt.slug)}
+                  className={`w-full text-left px-2.5 py-1 rounded-lg transition flex items-center justify-between ${
+                    selectedModelType === mt.slug
+                      ? 'bg-purple-50 text-purple-700 font-bold'
+                      : 'text-gray-600 hover:bg-gray-50'
+                  }`}
+                >
+                  <span className="truncate">{mt.name}</span>
+                  <span className="text-[10px] text-gray-400 shrink-0 ml-1">({mt.count})</span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -344,6 +502,62 @@ function ProductsContent() {
                   <option value="rating">Đánh giá cao</option>
                 </select>
               </div>
+            </div>
+          </div>
+
+          {/* Quick Taxonomy Chips Bar (Hạng mục & Nền tảng) */}
+          <div className="bg-white p-3 rounded-2xl border border-gray-100 shadow-xs space-y-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <span className="text-[11px] font-bold text-gray-500 uppercase shrink-0 mr-1">Nền tảng:</span>
+              <button
+                type="button"
+                onClick={() => setSelectedPlatform('all')}
+                className={`px-2.5 py-1 rounded-full text-[11px] shrink-0 transition ${
+                  selectedPlatform === 'all' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Tất cả
+              </button>
+              {activePlatforms.map((pf) => (
+                <button
+                  key={pf.slug}
+                  type="button"
+                  onClick={() => setSelectedPlatform(pf.slug)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] shrink-0 transition ${
+                    selectedPlatform === pf.slug
+                      ? 'bg-blue-600 text-white font-bold'
+                      : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                  }`}
+                >
+                  {pf.name} ({pf.count})
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span className="text-[11px] font-bold text-gray-500 uppercase shrink-0 mr-1">Kiểu mẫu:</span>
+              <button
+                type="button"
+                onClick={() => setSelectedModelType('all')}
+                className={`px-2.5 py-1 rounded-full text-[11px] shrink-0 transition ${
+                  selectedModelType === 'all' ? 'bg-purple-600 text-white font-bold' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Tất cả
+              </button>
+              {activeModelTypes.map((mt) => (
+                <button
+                  key={mt.slug}
+                  type="button"
+                  onClick={() => setSelectedModelType(mt.slug)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] shrink-0 transition ${
+                    selectedModelType === mt.slug
+                      ? 'bg-purple-600 text-white font-bold'
+                      : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+                  }`}
+                >
+                  {mt.name} ({mt.count})
+                </button>
+              ))}
             </div>
           </div>
 
@@ -585,6 +799,34 @@ function ProductsContent() {
                       />
                       <span>{p.label}</span>
                     </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Platform (Mobile) */}
+              <div className="border-t border-gray-100 pt-4">
+                <h4 className="font-bold text-gray-900 uppercase tracking-wider mb-2">Nền tảng (Platform)</h4>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlatform('all')}
+                    className={`px-3 py-1.5 rounded-full ${
+                      selectedPlatform === 'all' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    Tất cả
+                  </button>
+                  {activePlatforms.map((pf) => (
+                    <button
+                      key={pf.slug}
+                      type="button"
+                      onClick={() => setSelectedPlatform(pf.slug)}
+                      className={`px-3 py-1.5 rounded-full ${
+                        selectedPlatform === pf.slug ? 'bg-blue-600 text-white font-bold' : 'bg-blue-50 text-blue-700'
+                      }`}
+                    >
+                      {pf.name} ({pf.count})
+                    </button>
                   ))}
                 </div>
               </div>

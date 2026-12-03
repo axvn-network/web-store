@@ -37,6 +37,7 @@ import {
   Network,
   Key,
   Cpu,
+  Sparkles,
 } from 'lucide-react';
 
 interface NavItem {
@@ -68,7 +69,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: Package,
         children: [
           { title: 'Tất cả sản phẩm', href: '/admin/products' },
-          { title: 'Biến thể gia dụng', href: '/admin/products/variants' },
+          { title: 'Cấu hình & Gói dịch vụ', href: '/admin/products/variants' },
           { title: 'Thêm sản phẩm mới', href: '/admin/products/new' },
         ],
       },
@@ -97,6 +98,25 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: '/admin/cloud-services',
         icon: Server,
         badge: 'VIP 1',
+      },
+    ],
+  },
+  {
+    label: 'AI HUB & STUDIO SÁNG TẠO',
+    items: [
+      {
+        title: 'AI Hub & API Marketplace',
+        icon: Sparkles,
+        badge: 'BYOK',
+        children: [
+          { title: 'Chat AI & Ứng dụng', href: '/admin/ai-hub?tab=chat' },
+          { title: 'API Marketplace', href: '/admin/ai-hub?tab=marketplace' },
+          { title: 'AI Model & Kết nối MCP', href: '/admin/ai-hub?tab=models' },
+          { title: 'Studio Tạo Ảnh / Video / TTS', href: '/admin/ai-hub?tab=image' },
+          { title: 'Trợ lý & Skill', href: '/admin/ai-hub?tab=skills' },
+          { title: 'API Key & Nguồn Credit', href: '/admin/ai-hub?tab=keys' },
+          { title: 'Nhật ký sử dụng AI', href: '/admin/ai-hub?tab=logs' },
+        ],
       },
     ],
   },
@@ -211,7 +231,7 @@ export default function AdminSidebar({
               <span className="font-extrabold text-sm tracking-wider text-white uppercase truncate">
                 BETASHOP
               </span>
-              <span className="text-[10px] text-emerald-400 font-medium">Tổng Kho Gia Dụng</span>
+              <span className="text-[10px] text-emerald-400 font-medium">Cloud • Proxy • AI Hub</span>
             </div>
           )}
         </Link>

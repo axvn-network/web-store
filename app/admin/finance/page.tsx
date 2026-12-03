@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Wallet,
   Plus,
@@ -24,16 +24,11 @@ interface LedgerEntry {
   actor: string;
 }
 
-const INITIAL_LEDGER: LedgerEntry[] = [
-  { id: 'TC-001', date: '03/12/2026', type: 'IN', category: 'Doanh thu đơn hàng', description: 'Thu tiền đơn Cloud VPS & Proxy qua VietQR tự động', amount: 4850000, actor: 'Hệ thống VietQR' },
-  { id: 'TC-002', date: '03/12/2026', type: 'OUT', category: 'Nạp quỹ API Nhà cung cấp', description: 'Nạp bổ sung số dư ví API ThapCamMMO & HupSMS', amount: 2000000, actor: 'Admin' },
-  { id: 'TC-003', date: '02/12/2026', type: 'IN', category: 'Doanh thu đại lý', description: 'Đại lý VIP 1 gia hạn gói VPS KVM & Proxy 4G tháng 12', amount: 6200000, actor: 'Đại lý Minh Quân' },
-  { id: 'TC-004', date: '02/12/2026', type: 'OUT', category: 'Chi phí Marketing / Ads', description: 'Thanh toán ngân sách quảng cáo Meta & Google tuần 1', amount: 1500000, actor: 'Marketing Team' },
-  { id: 'TC-005', date: '01/12/2026', type: 'OUT', category: 'Chi phí hạ tầng Server', description: 'Thanh toán thuê máy chủ node chính & Supabase Pro', amount: 950000, actor: 'Kỹ thuật' },
-];
+const LEDGER_STORAGE_KEY = 'betashop_custom_ledger_v1';
 
 export default function AdminFinancePage() {
-  const [entries, setEntries] = useState<LedgerEntry[]>(INITIAL_LEDGER);
+  const [customEntries, setCustomEntries] = useState<LedgerEntry[]>([]);
+  const [systemEntries, setSystemEntries] = useState<LedgerEntry[]>([]);
   const [filterType, setFilterType] = useState<'ALL' | 'IN' | 'OUT'>('ALL');
   const [showAdd, setShowAdd] = useState(false);
   const [newType, setNewType] = useState<'IN' | 'OUT'>('IN');
@@ -46,6 +41,50 @@ export default function AdminFinancePage() {
   const [quoteItem, setQuoteItem] = useState('Combo Cloud VPS KVM NVMe 8GB + 50 Proxy 4G Sạch');
   const [quoteQty, setQuoteQty] = useState(1);
   const [quotePrice, setQuotePrice] = useState(3200000);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LEDGER_STORAGE_KEY);
+      if (saved) setCustomEntries(JSON.parse(saved));
+    } catch {}
+
+    fetch('/api/admin/data')
+      .then((r) => r.json())
+      .then((res) => {
+        if (!res.success || !res.data) return;
+        const derived: LedgerEntry[] = [];
+        for (const o of res.data.orders || []) {
+          if (o.status !== 'CANCELLED') {
+            derived.push({
+              id: `ORD-${o.code}`,
+              date: o.createdAt || 'Gần đây',
+              type: 'IN',
+              category: o.orderType === 'POS' ? 'Thu bán hàng POS' : 'Thu đơn hàng Online',
+              description: `Đơn #${o.code} - ${o.customerName} (${o.paymentMethod || 'VIETQR'})`,
+              amount: Number(o.finalTotal || o.totalAmount || 0),
+              actor: o.customerName || 'Khách hàng',
+            });
+          }
+        }
+        for (const imp of res.data.importVouchers || []) {
+          if (imp.status !== 'CANCELLED') {
+            derived.push({
+              id: imp.code || imp.id,
+              date: imp.importDate || imp.createdAt || 'Gần đây',
+              type: 'OUT',
+              category: 'Chi nhập kho / NCC',
+              description: `Phiếu nhập ${imp.code} - ${imp.supplierName || 'Nhà cung cấp'}`,
+              amount: Number(imp.paidAmount || imp.totalAmount || 0),
+              actor: imp.createdBy || 'Quản trị viên',
+            });
+          }
+        }
+        setSystemEntries(derived);
+      })
+      .catch(() => {});
+  }, []);
+
+  const entries = useMemo(() => [...customEntries, ...systemEntries], [customEntries, systemEntries]);
 
   const summary = useMemo(() => {
     const totalIn = entries.filter((e) => e.type === 'IN').reduce((s, e) => s + e.amount, 0);
@@ -63,17 +102,29 @@ export default function AdminFinancePage() {
     e.preventDefault();
     if (!newDesc.trim() || newAmount <= 0) return;
     const item: LedgerEntry = {
-      id: `TC-${String(entries.length + 1).padStart(3, '0')}`,
-      date: new Date().toLocaleDateString('vi-VN'),
+      id: `TC-${String(customEntries.length + 1).padStart(3, '0')}`,
+      date: new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
       type: newType,
       category: newCategory,
       description: newDesc.trim(),
       amount: Number(newAmount),
       actor: 'Quản trị viên',
     };
-    setEntries([item, ...entries]);
+    const next = [item, ...customEntries];
+    setCustomEntries(next);
+    try {
+      localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(next));
+    } catch {}
     setNewDesc('');
     setShowAdd(false);
+  };
+
+  const setEntries = (next: LedgerEntry[]) => {
+    const nextCustom = next.filter((e) => e.id.startsWith('TC-'));
+    setCustomEntries(nextCustom);
+    try {
+      localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(nextCustom));
+    } catch {}
   };
 
   return (

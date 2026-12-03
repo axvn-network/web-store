@@ -78,42 +78,86 @@ export default function AdminDashboardPage() {
     );
   }
 
-  // Calculate Metrics
-  const totalRevenue = data.orders.reduce((sum, o) => sum + (o.finalTotal || o.totalAmount || 0), 0);
+  // Helper parse dd/MM/yyyy or ISO date
+  const parseOrderDate = (raw?: string): Date | null => {
+    if (!raw) return null;
+    if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(raw)) {
+      const [d, m, y] = raw.split(/[\/\s,:]+/);
+      const dt = new Date(Number(y), Number(m) - 1, Number(d));
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+    const dt = new Date(raw);
+    return Number.isNaN(dt.getTime()) ? null : dt;
+  };
+
+  const nowMs = Date.now();
+  const cutoffMs =
+    timeFilter === 'today'
+      ? 24 * 60 * 60 * 1000
+      : timeFilter === '7days'
+      ? 7 * 24 * 60 * 60 * 1000
+      : 30 * 24 * 60 * 60 * 1000;
+
+  const filteredOrders = data.orders.filter((o) => {
+    const dt = parseOrderDate(o.createdAt);
+    if (!dt) return true;
+    return nowMs - dt.getTime() <= cutoffMs || timeFilter === '30days';
+  });
+
+  // Real KPI Metrics from DB
+  const validOrders = filteredOrders.filter((o) => o.status !== 'CANCELLED');
+  const totalRevenue = validOrders.reduce((sum, o) => sum + (o.finalTotal || o.totalAmount || 0), 0);
+  const allTimeRevenue = data.orders.filter((o) => o.status !== 'CANCELLED').reduce((sum, o) => sum + (o.finalTotal || o.totalAmount || 0), 0);
   const pendingOrders = data.orders.filter((o) => o.status === 'PENDING').length;
   const lowStockCount = data.stocks.filter((s) => s.available <= s.minAlert).length;
   const totalCustomers = data.customers.length;
+  const vipCustomersCount = data.customers.filter((c) => c.rank === 'VIP' || c.totalSpent >= 5000000).length;
   const totalSuppliersDebt = data.suppliers.reduce((sum, s) => sum + (s.balanceDue || 0), 0);
+  const topDebtSuppliers = [...data.suppliers]
+    .filter((s) => (s.balanceDue || 0) > 0)
+    .sort((a, b) => (b.balanceDue || 0) - (a.balanceDue || 0))
+    .slice(0, 2)
+    .map((s) => s.name)
+    .join(' & ');
+  const activeCatalogCount = data.products.filter((p: any) => !p.status || p.status === 'ACTIVE').length;
+  const externalProvidersBalance = providers
+    .filter((p) => p.code !== 'local')
+    .reduce((sum, p) => sum + Number(p.balance || 0), 0);
 
-  // Revenue 30-day Chart Mockup data based on actual volume
-  const revenueHistory = [
-    { date: '18/10', doanhThu: 14500000, donHang: 4 },
-    { date: '21/10', doanhThu: 22800000, donHang: 7 },
-    { date: '24/10', doanhThu: 18900000, donHang: 5 },
-    { date: '27/10', doanhThu: 31200000, donHang: 9 },
-    { date: '30/10', doanhThu: 25400000, donHang: 6 },
-    { date: '02/11', doanhThu: 38900000, donHang: 11 },
-    { date: '05/11', doanhThu: 42100000, donHang: 14 },
-    { date: '08/11', doanhThu: 29500000, donHang: 8 },
-    { date: '11/11', doanhThu: 58900000, donHang: 18 },
-    { date: '14/11', doanhThu: 36400000, donHang: 10 },
-    { date: '16/11', doanhThu: 48900000, donHang: 15 },
-  ];
+  // Real Revenue Chart aggregated from actual Orders
+  const historyMap: Record<string, { date: string; doanhThu: number; donHang: number; sortKey: number }> = {};
+  for (const o of validOrders) {
+    const dt = parseOrderDate(o.createdAt);
+    const label = dt
+      ? `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`
+      : 'Gần đây';
+    const sortKey = dt ? dt.getTime() : 0;
+    if (!historyMap[label]) {
+      historyMap[label] = { date: label, doanhThu: 0, donHang: 0, sortKey };
+    }
+    historyMap[label].doanhThu += o.finalTotal || o.totalAmount || 0;
+    historyMap[label].donHang += 1;
+  }
+  const revenueHistory = Object.values(historyMap).sort((a, b) => a.sortKey - b.sortKey);
 
-  // Top 10 Best Sellers Bar Chart
-  const topProductsChart = data.products.slice(0, 7).map((p, idx) => ({
-    name: p.title.length > 18 ? `${p.title.slice(0, 18)}...` : p.title,
-    daBan: p.sold || (25 + ((idx * 17) % 60)),
-    doanhThuTrieu: Math.round(((p.sold || 30) * p.price) / 1000000),
-  }));
+  // Real Top Best Sellers sorted descending by actual sold count
+  const topProductsChart = [...data.products]
+    .sort((a, b) => (b.sold || 0) - (a.sold || 0))
+    .slice(0, 7)
+    .map((p) => ({
+      name: p.title.length > 20 ? `${p.title.slice(0, 20)}...` : p.title,
+      daBan: p.sold || 0,
+      doanhThuTrieu: Math.round(((p.sold || 0) * p.price) / 1000000),
+    }));
 
-  // Order Status Pie Chart
+  // Exact Real Order Status Breakdown (zero fake fallbacks)
   const orderStatusPie = [
-    { name: 'Hoàn thành', value: data.orders.filter((o) => o.status === 'COMPLETED').length || 6 },
-    { name: 'Đang giao', value: data.orders.filter((o) => o.status === 'SHIPPING').length || 2 },
-    { name: 'Chờ xác nhận', value: data.orders.filter((o) => o.status === 'PENDING').length || 2 },
-    { name: 'Đã hủy', value: data.orders.filter((o) => o.status === 'CANCELLED').length || 1 },
-  ];
+    { name: 'Hoàn thành', value: data.orders.filter((o) => o.status === 'COMPLETED').length },
+    { name: 'Đang xử lý / Giao', value: data.orders.filter((o) => o.status === 'SHIPPING' || o.status === 'CONFIRMED' || o.status === 'PACKING').length },
+    { name: 'Chờ xác nhận', value: data.orders.filter((o) => o.status === 'PENDING').length },
+    { name: 'Đã hủy / Hoàn', value: data.orders.filter((o) => o.status === 'CANCELLED' || o.status === 'RETURNED').length },
+  ].filter((item) => item.value > 0);
+  const displayOrderStatusPie = orderStatusPie.length > 0 ? orderStatusPie : [{ name: 'Chưa có đơn', value: 0 }];
 
   // Low Stock Items (under minAlert)
   const lowStockItems = data.stocks.filter((s) => s.available <= s.minAlert).slice(0, 6);
@@ -182,12 +226,12 @@ export default function AdminDashboardPage() {
         {/* Doanh Thu */}
         <div className="bg-slate-900 border border-slate-800 p-4 sm:p-5 rounded-xl flex items-center justify-between hover:border-slate-700 transition">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-400">Tổng Doanh Thu</p>
+            <p className="text-xs font-semibold text-slate-400">Tổng Doanh Thu Thực Tế ({timeFilter === 'today' ? 'Hôm nay' : timeFilter === '7days' ? '7 ngày' : '30 ngày'})</p>
             <h3 className="text-xl sm:text-2xl font-black text-white">
               {formatVND(totalRevenue)}
             </h3>
             <p className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
-              <TrendingUp className="w-3.5 h-3.5" /> +18.4% so với tháng trước
+              <TrendingUp className="w-3.5 h-3.5" /> Tổng lũy kế: {formatVND(allTimeRevenue)}
             </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
@@ -214,12 +258,12 @@ export default function AdminDashboardPage() {
         {/* Tồn Kho Cảnh Báo */}
         <div className="bg-slate-900 border border-slate-800 p-4 sm:p-5 rounded-xl flex items-center justify-between hover:border-slate-700 transition">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-400">Sản Phẩm Sắp Hết Hàng</p>
+            <p className="text-xs font-semibold text-slate-400">Sản Phẩm Hoạt Động / Tồn Thấp</p>
             <h3 className="text-xl sm:text-2xl font-black text-amber-400">
-              {lowStockCount} <span className="text-xs font-normal text-slate-500">mẫu</span>
+              {activeCatalogCount} <span className="text-xs font-normal text-slate-500">mã ({lowStockCount} cảnh báo)</span>
             </h3>
-            <p className="text-[11px] text-red-400 flex items-center gap-1 font-semibold">
-              <AlertTriangle className="w-3.5 h-3.5" /> Dưới ngưỡng tối thiểu 5 chiếc
+            <p className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
+              <AlertTriangle className="w-3.5 h-3.5" /> Quỹ API NCC: {formatVND(externalProvidersBalance)}
             </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
@@ -235,7 +279,7 @@ export default function AdminDashboardPage() {
               {totalCustomers} <span className="text-xs font-normal text-slate-500">khách</span>
             </h3>
             <p className="text-[11px] text-purple-400 flex items-center gap-1 font-semibold">
-              <Users className="w-3.5 h-3.5" /> 2 khách hàng VIP
+              <Users className="w-3.5 h-3.5" /> {vipCustomersCount} khách hàng VIP
             </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
@@ -260,7 +304,7 @@ export default function AdminDashboardPage() {
                 {formatVND(totalSuppliersDebt)}
               </p>
               <p className="text-[11px] text-slate-400">
-                Khoản nợ lớn nhất: Elmich Việt Nam & Philips Electronics
+                {topDebtSuppliers ? `Đối tác công nợ cao nhất: ${topDebtSuppliers}` : 'Không có công nợ quá hạn'}
               </p>
             </div>
           </div>
@@ -356,7 +400,7 @@ export default function AdminDashboardPage() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={orderStatusPie}
+                  data={displayOrderStatusPie}
                   cx="50%"
                   cy="50%"
                   innerRadius={55}
@@ -364,7 +408,7 @@ export default function AdminDashboardPage() {
                   paddingAngle={4}
                   dataKey="value"
                 >
-                  {orderStatusPie.map((entry, index) => (
+                  {displayOrderStatusPie.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -376,7 +420,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs border-t border-slate-800 pt-3">
-            {orderStatusPie.map((item, idx) => (
+            {displayOrderStatusPie.map((item, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <span
                   className="w-2.5 h-2.5 rounded-full"
@@ -512,17 +556,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-          {(providers.length > 0
-            ? providers
-            : [
-                { id: '1', code: 'hupsms', name: 'HupSMS', status: 'active', latencyMs: 145, productsCount: 15 },
-                { id: '2', code: 'vuavia', name: 'VuaVia', status: 'active', latencyMs: 180, productsCount: 84 },
-                { id: '3', code: 'thapcammmo', name: 'ThapCamMMO', status: 'active', latencyMs: 110, productsCount: 120 },
-                { id: '4', code: 'taikhoan', name: 'TaiKhoan.site', status: 'active', latencyMs: 230, productsCount: 22 },
-                { id: '5', code: 'thanhplus', name: 'ThanhPlus.vn', status: 'active', latencyMs: 95, productsCount: 8 },
-                { id: '6', code: 'local', name: 'Kho Nội Bộ', status: 'active', latencyMs: 5, productsCount: 4 },
-              ]
-          ).map((p) => (
+          {providers.map((p) => (
             <div
               key={p.code || p.id}
               className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 transition flex flex-col justify-between space-y-3"

@@ -18,7 +18,7 @@ import { useWishlist } from '@/lib/wishlistStore';
 import { useLanguage } from '@/lib/languageContext';
 import { useCustomer } from '@/lib/customerContext';
 import { formatVND } from '@/lib/utils';
-import { STORE_CATEGORIES, STORE_NAVBARS, STORE_PRODUCTS, Product } from '@/data/storeData';
+import { STORE_CATEGORIES, STORE_NAVBARS, STORE_PRODUCTS, STORE_TAXONOMY, Product } from '@/data/storeData';
 
 export default function Header() {
   const router = useRouter();
@@ -162,9 +162,9 @@ export default function Header() {
             </div>
             <div className="hidden sm:flex flex-col text-left leading-tight">
               <span className="font-bold text-xs sm:text-sm tracking-wider uppercase text-white/90">
-                Tổng Kho Gia Dụng
+                Cloud &amp; Digital Store
               </span>
-              <span className="text-[10px] text-white/70">Chính Hãng • Giá Tốt Nhất</span>
+              <span className="text-[10px] text-white/70">VPS • Proxy • Ads • AI API</span>
             </div>
           </Link>
 
@@ -176,7 +176,7 @@ export default function Header() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => searchQuery.trim().length > 1 && setIsSearchOpen(true)}
-                placeholder="Tìm nồi chiên, bếp từ, robot hút bụi..."
+                placeholder="Tìm Cloud VPS, Proxy 4G, Via XMDT, BM, Office 365..."
                 className="w-full pl-3 sm:pl-4 pr-10 sm:pr-12 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm text-gray-800 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white shadow-inner"
               />
               <button
@@ -420,17 +420,48 @@ export default function Header() {
               <span>DANH MỤC SẢN PHẨM</span>
             </Link>
             
-            {/* Dropdown Menu on hover */}
-            <div className="absolute left-0 top-full w-64 bg-white shadow-xl border border-gray-200 py-1.5 hidden group-hover:block z-40">
-              {STORE_CATEGORIES.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/san-pham?danh-muc=${cat.slug.replace('/danh-muc/', '')}`}
-                  className="flex items-center justify-between px-4 py-2.5 text-xs text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition"
-                >
-                  <span>{cat.title}</span>
-                  <BiChevronRight className="text-gray-400" />
-                </Link>
+            {/* MegaMenu Dropdown on hover */}
+            <div className="absolute left-0 top-full w-[580px] bg-white shadow-2xl border border-gray-200 rounded-b-2xl p-3 hidden group-hover:grid grid-cols-1 gap-2 z-50 max-h-[75vh] overflow-y-auto">
+              {STORE_TAXONOMY.map((grp) => (
+                <div key={grp.id} className="p-2.5 rounded-xl hover:bg-orange-50/40 border border-gray-100 transition">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <Link
+                      href={`/san-pham?danh-muc=${grp.slug}`}
+                      className="text-xs font-extrabold text-gray-900 hover:text-orange-600 flex items-center gap-1.5"
+                    >
+                      <span>{grp.title}</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">
+                        {grp.totalCount}
+                      </span>
+                    </Link>
+                    <Link
+                      href={`/san-pham?danh-muc=${grp.slug}`}
+                      className="text-[10px] font-semibold text-orange-600 hover:underline flex items-center"
+                    >
+                      Xem tất cả <BiChevronRight />
+                    </Link>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {grp.subCategories.slice(0, 5).map((sub) => (
+                      <Link
+                        key={sub.slug}
+                        href={`/san-pham?danh-muc=${grp.slug}&hang-muc=${sub.slug}`}
+                        className="text-[11px] text-gray-600 hover:text-orange-600 bg-gray-50 hover:bg-orange-50 px-2 py-0.5 rounded-md border border-gray-200/80 transition"
+                      >
+                        {sub.name} ({sub.count})
+                      </Link>
+                    ))}
+                    {grp.platforms.slice(0, 4).map((pf) => (
+                      <Link
+                        key={pf.slug}
+                        href={`/san-pham?danh-muc=${grp.slug}&nen-tang=${pf.slug}`}
+                        className="text-[10px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-md transition"
+                      >
+                        #{pf.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
@@ -470,7 +501,7 @@ export default function Header() {
             <div className="bg-gradient-to-r from-[#f53d2d] to-[#ff6633] p-4 text-white flex items-center justify-between">
               <div>
                 <span className="font-black text-xl tracking-tight">BETASHOP</span>
-                <p className="text-[11px] text-white/80">Tổng Kho Đồ Gia Dụng</p>
+                <p className="text-[11px] text-white/80">Cloud VPS • Proxy • Ads &amp; AI Hub</p>
               </div>
               <button
                 type="button"

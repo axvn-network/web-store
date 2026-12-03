@@ -40,10 +40,10 @@ export default function ProductsReportPage() {
         <div>
           <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
             <Package className="w-5 h-5 text-emerald-400" />
-            <span>Báo Cáo Hiệu Quả Sản Phẩm Gia Dụng</span>
+            <span>Báo Cáo Hiệu Quả Sản Phẩm &amp; Dịch Vụ Số</span>
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Xếp hạng sản phẩm bán chạy nhất, doanh số đóng góp và vòng quay sản phẩm.
+            Xếp hạng sản phẩm bán chạy nhất theo danh mục, nền tảng, doanh số thực tế và biên lợi nhuận.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export default function ProductsReportPage() {
                 <td className="p-3 text-center font-bold text-slate-400">#{idx + 1}</td>
                 <td className="p-3 font-semibold text-white">{p.title}</td>
                 <td className="p-3 text-slate-300">{p.category}</td>
-                <td className="p-3 text-center font-bold text-emerald-400">{p.sold || 0} chiếc</td>
+                <td className="p-3 text-center font-bold text-emerald-400">{p.sold || 0} đơn</td>
                 <td className="p-3 text-right text-slate-300">{formatVND(p.price)}</td>
                 <td className="p-3 text-right font-black text-white">
                   {formatVND((p.sold || 0) * p.price)}

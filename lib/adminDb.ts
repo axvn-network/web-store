@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { STORE_PRODUCTS, STORE_CATEGORIES, Product } from '@/data/storeData';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { classifyProduct } from '@/lib/taxonomyRules';
 
 export interface AdminUser {
   id: string;
@@ -427,50 +428,50 @@ export function getInitialAdminDb(): AdminDatabaseState {
   const suppliers: Supplier[] = [
     {
       id: 'sup-01',
-      code: 'NCC-ELMICH',
-      name: 'Công ty Cổ phần Elmich Việt Nam',
-      phone: '1900 6369 25',
-      email: 'sales@elmich.vn',
-      address: 'Tầng 17 tòa nhà Keangnam, Mễ Trì, Hà Nội',
-      taxCode: '0105151525',
-      contactPerson: 'Đỗ Thị Lan',
-      totalImport: 450000000,
-      totalPaid: 400000000,
-      balanceDue: 50000000,
+      code: 'NCC-TAIKHOAN',
+      name: 'TaiKhoan.site Cloud & VPS API',
+      phone: '0898 286 500',
+      email: 'partner@taikhoan.site',
+      address: 'Hệ thống kết nối API Cloud Server Quốc tế',
+      taxCode: '0109988771',
+      contactPerson: 'Bộ phận API Cloud',
+      totalImport: 185000000,
+      totalPaid: 180000000,
+      balanceDue: 5000000,
       rating: 4.9,
-      note: 'Nhà cung cấp đồ gia dụng inox cao cấp tiêu chuẩn Châu Âu',
+      note: 'Nhà cung cấp DigitalOcean, AWS, Linode, Vultr & VPS chính hãng',
       createdAt: '05/01/2026',
     },
     {
       id: 'sup-02',
-      code: 'NCC-SUNHOUSE',
-      name: 'Tập đoàn Sunhouse Group',
-      phone: '1800 6680',
-      email: 'b2b@sunhouse.com.vn',
-      address: 'Khu công nghiệp Ngọc Hồi, Thanh Trì, Hà Nội',
-      taxCode: '0101569421',
-      contactPerson: 'Hoàng Quốc Việt',
-      totalImport: 780000000,
-      totalPaid: 780000000,
+      code: 'NCC-HUPSMS',
+      name: 'HupSMS Proxy 4G & OTP Gateway',
+      phone: '0898 286 500',
+      email: 'api@hupsms.com',
+      address: 'Hệ thống Pool Proxy 4G/5G & SIM OTP VN',
+      taxCode: '0109988772',
+      contactPerson: 'HupSMS Technical',
+      totalImport: 142000000,
+      totalPaid: 142000000,
       balanceDue: 0,
-      rating: 4.8,
-      note: 'Nhà sản xuất đồ gia dụng nhà bếp hàng đầu Việt Nam',
+      rating: 4.9,
+      note: 'Proxy 4G/Dân cư tốc độ cao và dịch vụ thuê SIM OTP tự động',
       createdAt: '10/01/2026',
     },
     {
       id: 'sup-03',
-      code: 'NCC-PHILIPS',
-      name: 'Philips Electronics Việt Nam',
-      phone: '1800 5999 88',
-      email: 'support.vn@philips.com',
-      address: 'Tòa nhà Bitexco, Q. 1, TP. Hồ Chí Minh',
-      taxCode: '0302482390',
-      contactPerson: 'Mai Phương Uyên',
-      totalImport: 920000000,
-      totalPaid: 850000000,
-      balanceDue: 70000000,
-      rating: 5.0,
-      note: 'Nồi chiên, máy xay, bàn ủi hơi nước cao cấp',
+      code: 'NCC-VUAVIA',
+      name: 'VuaVia Marketing & Ads Ecosystem',
+      phone: '0898 286 500',
+      email: 'support@vuavia.io',
+      address: 'Cổng phân phối Via XMDT, BM & Nguyên liệu Ads',
+      taxCode: '0109988773',
+      contactPerson: 'VuaVia Support',
+      totalImport: 268000000,
+      totalPaid: 255000000,
+      balanceDue: 13000000,
+      rating: 4.8,
+      note: 'Via XMDT, BM kháng, Clone nuôi, TikTok & Instagram 2FA',
       createdAt: '12/01/2026',
     },
   ];
@@ -1390,6 +1391,21 @@ export function mapProductRow(p: any, isPublic?: boolean | number): Product {
   const cleanDesc = sanitizeWhiteLabel(rawDesc);
   const cleanName = sanitizeWhiteLabel(p.name || '');
 
+  const parentCatSlug = p.category?.parent?.slug || p.category?.slug || 'cloud-vps';
+  const parentCatName = p.category?.parent?.name || p.category?.name || 'Cloud Server & VPS Quốc Tế';
+  const catName = p.category?.name || parentCatName;
+  const catSlug = p.category?.slug || parentCatSlug;
+
+  const taxonomy = classifyProduct({
+    title: cleanName,
+    category: catName,
+    categorySlug: catSlug,
+    parentCategorySlug: parentCatSlug,
+    parentCategoryName: parentCatName,
+    partnerSource: p.partnerSource || 'local',
+    brand: p.brand?.name || 'BetaShop Digital',
+  });
+
   const productData: any = {
     id: p.id,
     title: cleanName,
@@ -1399,15 +1415,24 @@ export function mapProductRow(p: any, isPublic?: boolean | number): Product {
     barcode: p.barcode || undefined,
     price: effectivePrice,
     originalPrice: p.salePrice || (effectivePrice > 0 ? Math.round(effectivePrice * 1.25) : 0),
-    image: p.thumbnail || 'https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=600&q=80',
+    image: p.thumbnail || 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80',
     images: [p.thumbnail].filter(Boolean),
     rating: p.rating || 5.0,
     reviewCount: p.reviewCount || 0,
     sold: p.soldCount || 0,
-    category: p.category?.name || 'Đồ Gia Dụng',
-    categorySlug: p.category?.slug || 'do-gia-dung',
+    category: taxonomy.subCategory,
+    categorySlug: taxonomy.subCategorySlug,
+    parentCategorySlug: taxonomy.parentCategorySlug,
+    parentCategoryName: taxonomy.parentCategoryName,
+    subCategory: taxonomy.subCategory,
+    subCategorySlug: taxonomy.subCategorySlug,
+    platform: taxonomy.platform,
+    platformSlug: taxonomy.platformSlug,
+    modelType: taxonomy.modelType,
+    modelTypeSlug: taxonomy.modelTypeSlug,
+    deliveryType: taxonomy.deliveryType,
     categoryId: p.categoryId,
-    brand: p.brand?.name || 'Chính Hãng',
+    brand: taxonomy.brand,
     brandId: p.brandId,
     status: p.status || 'ACTIVE',
     stock: p.partnerStock !== undefined ? p.partnerStock : 50,
@@ -1627,7 +1652,7 @@ export async function readAdminDbSlice<K extends keyof AdminDatabaseState>(
       case 'products': {
         const { data, error } = await supabaseAdmin
           .from('Product')
-          .select('*, category:Category(name, slug), brand:Brand(name, slug)')
+          .select('*, category:Category(name, slug, parent:parentId(name, slug)), brand:Brand(name, slug)')
           .order('createdAt', { ascending: false });
         if (error) throw error;
         if (data && data.length > 0) {

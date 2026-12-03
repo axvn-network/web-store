@@ -138,12 +138,28 @@ export default function ProductDetailPage() {
           <div className="lg:col-span-7 flex flex-col justify-between space-y-5">
             <div>
               {/* Brand and Badge */}
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-100">
                   Thương hiệu: {product.brand}
                 </span>
-                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded flex items-center gap-1">
-                  <BiCheckCircle /> Còn hàng tại tổng kho
+                {product.platform && (
+                  <Link
+                    href={`/san-pham?nen-tang=${product.platformSlug || ''}`}
+                    className="text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-0.5 rounded-full border border-blue-100"
+                  >
+                    Nền tảng: {product.platform}
+                  </Link>
+                )}
+                {product.modelType && (
+                  <Link
+                    href={`/san-pham?kieu-mau=${product.modelTypeSlug || ''}`}
+                    className="text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-100"
+                  >
+                    Kiểu mẫu: {product.modelType}
+                  </Link>
+                )}
+                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <BiCheckCircle /> {product.deliveryType || 'Giao tự động 24/7'}
                 </span>
               </div>
 
@@ -163,7 +179,7 @@ export default function ProductDetailPage() {
                   {product.reviewCount} đánh giá
                 </span>
                 <span>|</span>
-                <span className="text-gray-600">Đã bán {product.sold} chiếc</span>
+                <span className="text-gray-600">Đã giao dịch {product.sold} đơn</span>
               </div>
 
               {/* Price Area */}
@@ -191,15 +207,15 @@ export default function ProductDetailPage() {
                 <div className="space-y-1">
                   <p className="flex items-center gap-2">
                     <BiCheckCircle className="text-emerald-500 text-sm flex-shrink-0" />
-                    <span>Miễn phí giao hàng toàn quốc cho đơn hàng từ 1.000.000₫</span>
+                    <span>{product.deliveryType || 'Kích hoạt & bàn giao tự động 24/7 ngay sau thanh toán'}</span>
                   </p>
                   <p className="flex items-center gap-2">
                     <BiCheckCircle className="text-emerald-500 text-sm flex-shrink-0" />
-                    <span>Bảo hành chính hãng 12-24 tháng tại nhà</span>
+                    <span>{product.warranty || 'Bảo hành 1 đổi 1 minh bạch theo chính sách từng gói'}</span>
                   </p>
                   <p className="flex items-center gap-2">
                     <BiCheckCircle className="text-emerald-500 text-sm flex-shrink-0" />
-                    <span>Hỗ trợ 1 đổi 1 trong vòng 30 ngày nếu có lỗi từ nhà sản xuất</span>
+                    <span>Hỗ trợ kỹ thuật trực tiếp qua Zalo / Telegram @cuulongdiquan99</span>
                   </p>
                 </div>
               </div>
@@ -247,7 +263,7 @@ export default function ProductDetailPage() {
                 onClick={handleBuyNow}
                 className="py-3 px-4 bg-gradient-to-r from-[#f53d2d] to-[#ff6633] hover:from-[#e03122] hover:to-[#f53d2d] text-white font-extrabold text-sm rounded-xl transition active:scale-95 shadow-md flex items-center justify-center"
               >
-                Mua ngay (Giao 24h)
+                Mua ngay ({product.deliveryType || 'Giao Tự Động 24/7'})
               </button>
             </div>
 
@@ -296,9 +312,9 @@ export default function ProductDetailPage() {
           <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-3 text-xs text-blue-900">
             <BiShieldQuarter className="text-2xl text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
-              <strong className="block text-sm font-bold">Cam kết nguồn gốc xuất xứ</strong>
+              <strong className="block text-sm font-bold">Cam kết dịch vụ &amp; bảo mật thông tin</strong>
               <span>
-                Tất cả sản phẩm tại Betashop đều có hóa đơn VAT, chứng từ nhập khẩu và tem bảo hành điện tử chính hãng. Quý khách được kiểm tra hàng trước khi thanh toán.
+                Tất cả dịch vụ Cloud VPS, Proxy, Tài khoản và Key bản quyền tại BetaShop đều được kiểm tra hoạt động trước khi xuất kho hoặc cấp phát tự động qua API với chế độ bảo hành 1 đổi 1 rõ ràng.
               </span>
             </div>
           </div>

@@ -3,6 +3,7 @@ require('dotenv').config({ path: '.env.local' });
 const { PrismaClient } = require('@prisma/client');
 const fs = require('fs');
 const path = require('path');
+const { classifyProduct } = require('../lib/taxonomyRules');
 
 const prisma = new PrismaClient();
 
@@ -139,7 +140,24 @@ async function syncData() {
     const isFeatured = p.isFeatured || posInCat <= 8;
     const isFlashSale = posInCat <= 4;
     const isTrending = posInCat <= 5;
-    const brandName = detectTechBrand(p.name, parentName, p.brand?.name);
+    const rawBrand = detectTechBrand(p.name, parentName, p.brand?.name);
+    const taxonomy = classifyProduct({
+      title: p.name,
+      category: catName,
+      categorySlug: catSlug,
+      parentCategorySlug: parentSlug,
+      parentCategoryName: parentName,
+      partnerSource: p.partnerSource || 'local',
+      brand: rawBrand,
+    });
+
+    const specsObj = {
+      'Danh mục': taxonomy.parentCategoryName,
+      'Hạng mục': taxonomy.subCategory,
+      'Nền tảng': taxonomy.platform,
+      'Kiểu mẫu': taxonomy.modelType,
+      'Hình thức giao': taxonomy.deliveryType,
+    };
 
     return {
       id: p.id,
@@ -152,14 +170,21 @@ async function syncData() {
       originalPrice,
       discount,
       sold,
-      quantity: 999,
-      stock: 999,
+      quantity: p.partnerStock ?? 999,
+      stock: p.partnerStock ?? 999,
       warranty: p.warrantyMonths ? `Bảo hành ${p.warrantyMonths} tháng` : 'Bảo hành 1 đổi 1 24/7',
-      category: catName,
-      categorySlug: catSlug,
-      parentCategorySlug: parentSlug,
-      parentCategoryName: parentName,
-      brand: brandName,
+      category: taxonomy.subCategory,
+      categorySlug: taxonomy.subCategorySlug,
+      parentCategorySlug: taxonomy.parentCategorySlug,
+      parentCategoryName: taxonomy.parentCategoryName,
+      subCategory: taxonomy.subCategory,
+      subCategorySlug: taxonomy.subCategorySlug,
+      platform: taxonomy.platform,
+      platformSlug: taxonomy.platformSlug,
+      modelType: taxonomy.modelType,
+      modelTypeSlug: taxonomy.modelTypeSlug,
+      deliveryType: taxonomy.deliveryType,
+      brand: taxonomy.brand,
       rating,
       reviewCount,
       isFlashSale,
@@ -170,21 +195,85 @@ async function syncData() {
       description:
         p.description ||
         p.shortDesc ||
-        `Sản phẩm ${p.name} chất lượng cao, cung cấp tự động 24/7, hỗ trợ kỹ thuật nhanh chóng.`,
+        `Sản phẩm ${p.name} (${taxonomy.modelType} - nền tảng ${taxonomy.platform}) chính hãng tại BetaShop, ${taxonomy.deliveryType.toLowerCase()}.`,
       features: [
-        'Kích hoạt và giao dịch tự động 100%',
-        'Hỗ trợ kỹ thuật 24/7 qua cổng CSKH',
-        'Bảo hành 1 đổi 1 nhanh chóng',
-        'Độ ổn định và bảo mật cao',
+        `${taxonomy.deliveryType}`,
+        `Nền tảng tương thích: ${taxonomy.platform}`,
+        `Phân loại kiểu mẫu: ${taxonomy.modelType}`,
+        'Hỗ trợ kỹ thuật 24/7 & Bảo hành 1 đổi 1',
       ],
-      specs: {
-        'Loại dịch vụ': catName,
-        'Nhóm danh mục': parentName,
-        'Tình trạng': 'Sẵn sàng giao tự động',
-        'Hình thức cấp': 'Giao key / Thông tin tức thì',
-      },
+      specs: specsObj,
     };
   });
+
+  // Aggregate taxonomy facets with exact counts
+  const platformCountMap = {};
+  const modelTypeCountMap = {};
+  const taxonomyMap = {};
+
+  for (const sc of storeCategories) {
+    const pSlug = sc.slug.replace('/danh-muc/', '');
+    taxonomyMap[pSlug] = {
+      id: sc.id,
+      title: sc.title,
+      slug: pSlug,
+      image: sc.image,
+      totalCount: 0,
+      subCategories: {},
+      platforms: {},
+      modelTypes: {},
+    };
+  }
+
+  for (const item of storeProducts) {
+    platformCountMap[item.platformSlug] = platformCountMap[item.platformSlug] || {
+      name: item.platform,
+      slug: item.platformSlug,
+      count: 0,
+    };
+    platformCountMap[item.platformSlug].count += 1;
+
+    modelTypeCountMap[item.modelTypeSlug] = modelTypeCountMap[item.modelTypeSlug] || {
+      name: item.modelType,
+      slug: item.modelTypeSlug,
+      count: 0,
+    };
+    modelTypeCountMap[item.modelTypeSlug].count += 1;
+
+    const grp = taxonomyMap[item.parentCategorySlug];
+    if (grp) {
+      grp.totalCount += 1;
+      grp.subCategories[item.subCategorySlug] = grp.subCategories[item.subCategorySlug] || {
+        name: item.subCategory,
+        slug: item.subCategorySlug,
+        count: 0,
+      };
+      grp.subCategories[item.subCategorySlug].count += 1;
+
+      grp.platforms[item.platformSlug] = grp.platforms[item.platformSlug] || {
+        name: item.platform,
+        slug: item.platformSlug,
+        count: 0,
+      };
+      grp.platforms[item.platformSlug].count += 1;
+
+      grp.modelTypes[item.modelTypeSlug] = grp.modelTypes[item.modelTypeSlug] || {
+        name: item.modelType,
+        slug: item.modelTypeSlug,
+        count: 0,
+      };
+      grp.modelTypes[item.modelTypeSlug].count += 1;
+    }
+  }
+
+  const storePlatforms = Object.values(platformCountMap).sort((a, b) => b.count - a.count);
+  const storeModelTypes = Object.values(modelTypeCountMap).sort((a, b) => b.count - a.count);
+  const storeTaxonomy = Object.values(taxonomyMap).map((grp) => ({
+    ...grp,
+    subCategories: Object.values(grp.subCategories).sort((a, b) => b.count - a.count),
+    platforms: Object.values(grp.platforms).sort((a, b) => b.count - a.count),
+    modelTypes: Object.values(grp.modelTypes).sort((a, b) => b.count - a.count),
+  }));
 
   const fileContent = `export interface Product {
   id: string | number;
@@ -204,6 +293,13 @@ async function syncData() {
   categorySlug: string;
   parentCategorySlug?: string;
   parentCategoryName?: string;
+  subCategory?: string;
+  subCategorySlug?: string;
+  platform?: string;
+  platformSlug?: string;
+  modelType?: string;
+  modelTypeSlug?: string;
+  deliveryType?: string;
   brand: string;
   rating: number;
   reviewCount: number;
@@ -215,6 +311,23 @@ async function syncData() {
   description: string;
   features?: string[];
   specs?: Record<string, string>;
+}
+
+export interface TaxonomyFacet {
+  name: string;
+  slug: string;
+  count: number;
+}
+
+export interface TaxonomyGroup {
+  id: string | number;
+  title: string;
+  slug: string;
+  image: string;
+  totalCount: number;
+  subCategories: TaxonomyFacet[];
+  platforms: TaxonomyFacet[];
+  modelTypes: TaxonomyFacet[];
 }
 
 export interface Category {
@@ -266,6 +379,12 @@ export const STORE_NAVBARS: NavItem[] = [
 ];
 
 export const STORE_CATEGORIES: Category[] = ${JSON.stringify(storeCategories, null, 2)};
+
+export const STORE_PLATFORMS: TaxonomyFacet[] = ${JSON.stringify(storePlatforms, null, 2)};
+
+export const STORE_MODEL_TYPES: TaxonomyFacet[] = ${JSON.stringify(storeModelTypes, null, 2)};
+
+export const STORE_TAXONOMY: TaxonomyGroup[] = ${JSON.stringify(storeTaxonomy, null, 2)};
 
 export const STORE_SLIDERS: SliderItem[] = [
   {
